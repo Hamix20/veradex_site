@@ -29,8 +29,14 @@ const path = require('node:path')
       await wait(200)
       assert.ok(await page.$('.flight'))
       await page.mouse.wheel({deltaY:280})
-      await wait(600)
+      await wait(1600)
       assert.equal(await page.$('.flight'),null)
+      for(const mode of [2,3]){
+        await page.evaluate(i=>document.querySelectorAll('.modes button')[i-1].click(),mode)
+        await wait(2100)
+        assert.equal(await page.$eval('.modes [aria-pressed=true]',el=>el.querySelector('span').textContent),'0'+mode)
+        await snap('silver-'+mode)
+      }
       console.log(width,'landing, replay, scroll skip OK')
     }
     await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}])

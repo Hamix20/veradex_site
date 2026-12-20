@@ -2,8 +2,7 @@ import {WebGLRenderer,Scene,OrthographicCamera,TextureLoader,ShaderMaterial,Vect
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import model from '../live/veradex.glb?url'
 import human from '../live/human.webp'
-import hybrid from '../motion/trader.webp'
-import robot from './gold.webp'
+import robot from './silver.webp'
 
 const vertexShader=`
 #include <common>
@@ -88,12 +87,14 @@ void main(){
 }`
 export async function makeAvatar(){
   const canvas=document.querySelector('#bust'),poster=document.querySelector('#actor img')
+  const silver=document.querySelector('#actor .silver')
   const fallback=()=>{
-    const looks=[hybrid,human,hybrid,robot]
-    let last=0
     return (p,x,y)=>{
-      if(Math.round(p)!==last){last=Math.round(p);poster.src=looks[last]}
-      poster.style.transform='perspective(900px) rotateY('+x*5+'deg) rotateX('+(-y*3)+'deg)'
+      const i=Math.round(p)
+      poster.hidden=i===3
+      silver.hidden=i===1
+      silver.style.clipPath=i===3?'none':'inset(0 0 0 50%)'
+      poster.style.transform=silver.style.transform='perspective(900px) rotateY('+x*5+'deg) rotateX('+(-y*3)+'deg)'
     }
   }
   if(!canvas.getContext('webgl2',{alpha:true,antialias:true}))return fallback()
@@ -135,7 +136,7 @@ export async function makeAvatar(){
     uniforms.tint.value.set(hue)
     mesh.morphTargetInfluences[0]=Math.max(0,p-2)
     renderer.render(scene,camera)
-    poster.hidden=true
+    poster.hidden=silver.hidden=true
   }
 }
 
