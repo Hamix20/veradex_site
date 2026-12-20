@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.blend[0-9]*
+Veradex-*.html
+*.zip
+.env*
+*.log
+.DS_Store
