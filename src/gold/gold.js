@@ -137,3 +137,4 @@ resize()
 p=target()
 requestAnimationFrame(tick)
 makeAvatar().then(fn=>{paint=fn;dirty=true}).catch(console.error)
+import '../eagle.js'
