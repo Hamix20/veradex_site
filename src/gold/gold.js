@@ -3,6 +3,8 @@ import '../live/live.css'
 import './gold.css'
 import './journey.css'
 import {smileAt,duration} from './smile.js'
+import {makeStudio} from './studio.js'
+import {movieStudio} from './movie.js'
 import {makeAvatar} from './avatar.js'
 
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
@@ -10,7 +12,7 @@ const root=$('#experience'),screen=$('.screen'),actor=$('#actor'),word=$('.word'
 const copy=all('.narrative article'),modes=all('.modes button'),motion={matches:false}
 const clamp=x=>Math.min(1,Math.max(0,x))
 let paint,active=-1,step,height,width,p=0,px=0,py=0,x=0,y=0,last=0,dirty=true
-const hues=['#ffd585','#ffd589','#d4afff','#ffca68']
+const hues=['#ffd585','#ffd589','#d4afff','#ffca68','#ffd588']
 const fire=$('#spark'),fx=fire.getContext('2d')
 const dust=Array.from({length:150},()=>[Math.random(),Math.random(),Math.random()])
 function particles(t,progress){
@@ -30,7 +32,7 @@ function particles(t,progress){
 const tape=$('#tape'),ctx=tape.getContext('2d')
 function resize(){
   width=screen.clientWidth;height=screen.clientHeight
-  step=(root.offsetHeight-height)/3.45
+  step=(root.offsetHeight-height)/4.55
   tape.width=width*1.5;tape.height=height*1.5
   fire.width=width;fire.height=height
   ctx.scale(1.5,1.5)
@@ -56,12 +58,12 @@ function resize(){
   dirty=true
 }
 function go(i){
-  if(i===4){selectChart(2);return $('#overview').scrollIntoView({behavior:motion.matches?'instant':'smooth'})}
+  if(i===5){selectChart(2);return $('#overview').scrollIntoView({behavior:motion.matches?'instant':'smooth'})}
   scrollTo({top:i*step,behavior:motion.matches?'instant':'smooth'})
 }
 modes.forEach((b,j)=>b.onclick=()=>go(j+1))
 $('.more').onclick=()=>go(active+1)
-copy.slice(1).forEach((a,i)=>a.querySelector('a').onclick=e=>{
+copy.slice(1,4).forEach((a,i)=>a.querySelector('a').onclick=e=>{
   e.preventDefault()
   selectChart(i)
   $('.expand').click()
@@ -69,23 +71,44 @@ copy.slice(1).forEach((a,i)=>a.querySelector('a').onclick=e=>{
 function setActive(i){
   active=i
   screen.dataset.index=i
-  if(i&&!$('dialog').open)selectChart(i-1)
+  if(i&&i<=3&&!$('dialog').open)selectChart(i-1)
   root.style.setProperty('--tone',hues[i])
   root.classList.toggle('focused',i>0)
   copy.forEach((el,k)=>el.inert=k!==i)
   modes.forEach((b,j)=>b.setAttribute('aria-pressed',j+1===i))
-  $('.more span').textContent=i===3?'نمای پنل':'اسکرول کنید'
+  $('.more span').textContent=i===4?'نمای پنل':i===3?'میز معامله':'اسکرول کنید'
 }
 function target(){
-  const raw=Math.max(0,Math.min(3,scrollY/step))
-  const f=clamp((raw%1-.085)/.83)
-  return motion.matches?Math.round(raw):Math.floor(raw)+f*f*(3-2*f)
+  return Math.max(0,Math.min(4,scrollY/step))
 }
+// Optional continuous walk. A wheel, touch, key or navigation click
+// immediately hands the current position back to native scrolling.
+const player=$('.play-scene')
+let playing=false
+function setPlaying(on){
+  playing=on
+  player.setAttribute('aria-pressed',String(on))
+  player.firstElementChild.textContent=on?'توقف پخش':p>=3.999?'پخش دوباره':'پخش سینمایی'
+}
+player.onclick=()=>{
+  if(p>=3.999&&!playing)p=0
+  setPlaying(!playing)
+}
+for(const event of ['wheel','touchmove','pointerdown','keydown']){
+  addEventListener(event,e=>{
+    if(!playing)return
+    if((event==='pointerdown'||event==='keydown'&&['Enter',' '].includes(e.key))&&player.contains(e.target))return
+    setPlaying(false)
+  },{passive:true})
+}
+
 const terminal=$('.terminal'), portrait=matchMedia('(max-width: 900px), (max-aspect-ratio: 11/10)')
 const smooth=v=>{const f=clamp(v);return f*f*(3-2*f)}
 const mix=(a,b,f)=>a+(b-a)*f
 let greeting=-Infinity, initialSmile=0
-$('#greet').onclick=()=>{
+let renderStudio
+const studio=$('.studio'),studioHit=$('#studio-greet')
+$('#greet').onclick=studioHit.onclick=()=>{
   const now=performance.now()
   initialSmile=smileAt(now-greeting,initialSmile)
   greeting=now
@@ -110,9 +133,15 @@ function journey(f,zoom){
   const endY=compact?33:height*.47
   const size=mix(chartSize,endSize,dock)
   const X=mix(chartX,endX,dock),Y=mix(chartY,endY,dock)
-  const dx=(X-width*.5)*leave,dy=(Y-actor.offsetTop-actor.offsetWidth*.4)*leave
-  const scale=mix(1+zoom,size/actor.offsetWidth,leave)
-  actor.style.transform='translate(calc(-50% + var(--shift) * '+f*(1-leave)+' + '+dx+'px),'+dy+'px) scale('+scale+')'
+  // Match the eye line and size of the portrait with the incoming camera.
+  const approach=renderStudio?smooth(f/.225):0
+  const sceneW=studio.clientWidth,sceneH=studio.clientHeight
+  const eyeY=actor.offsetTop+actor.offsetWidth*.4
+  const eyeSize=Math.min(sceneH*.94,sceneW*.67)
+  const dx=mix((sceneW-width)*.5*approach,X-width*.5,leave)
+  const dy=mix((studio.offsetTop+sceneH*.505-eyeY)*approach,Y-eyeY,leave)
+  const scale=mix(mix(1+zoom,eyeSize/actor.offsetWidth,approach),size/actor.offsetWidth,leave)
+  actor.style.transform='translate(calc(-50% + var(--shift) * '+f*(1-leave)*(1-approach)+' + '+dx+'px),'+dy+'px) scale('+scale+')'
   screen.style.setProperty('--depart',leave)
   screen.style.setProperty('--dock',dock)
   screen.style.setProperty('--cx',X+'px')
@@ -121,7 +150,7 @@ function journey(f,zoom){
   const away=leave>.94
   if(away!==$('.narrative').inert){
     screen.classList.toggle('away',away)
-    for(const el of all('.narrative,.modes,.more'))el.inert=away
+    for(const el of all('.narrative,.modes,.more,.play-scene'))el.inert=away
   }
 
   const end=smooth(1-(document.documentElement.scrollHeight-scrollY-innerHeight)/height)
@@ -134,17 +163,37 @@ function tick(ms){
   const t=still?0:ms*.001
   const dt=Math.min(.09,(ms-last)*.001)
   const idle=scrollY>=root.offsetHeight && ms-greeting>duration
-  if(!dirty&&dt<(idle?1/28:1/55))return
+  if(!dirty&&dt<(idle?1/28:1/63))return
   last=ms
   dirty=false
   const ease=still?1:1-Math.exp(-dt*8)
   x+=((still?0:px)-x)*ease;y+=((still?0:py)-y)*ease
-  p+=(target()-p)*ease
-  if(Math.abs(target()-p)<.0005)p=target()
+  if(playing){
+    p=Math.min(4,p+dt/(3.2+1.2*Math.cos(Math.PI*p)**6))
+    scrollTo({top:Math.ceil(p*step),behavior:'instant'})
+    if(p===4)setPlaying(false)
+  }else{
+    const goal=target(),delta=(goal-p)*ease
+    p+=Math.sign(delta)*Math.min(Math.abs(delta),dt*2.35)
+    if(Math.abs(goal-p)<.0005)p=goal
+    const replay=p>=3.999
+    if(replay!==player.hasAttribute('data-replay')){
+      player.toggleAttribute('data-replay',replay)
+      setPlaying(false)
+    }
+  }
   if(active!==Math.round(p))setActive(Math.round(p))
   const f=clamp(p),zoom=.085*Math.sin(Math.PI*(p%1))**2
   const {leave,dock,end}=journey(f,zoom)
-  if(leave<1)particles(t,p)
+  const show=smooth((p-.212)/.055)*(1-smooth(leave*1.8))
+  const presence=renderStudio?show:0
+  studio.style.opacity=presence
+  studio.inert=presence<.5
+  const portraitOpacity=renderStudio&&leave>0?smooth((leave-.38)/.56):1-smooth((presence-.74)/.26)
+  actor.style.opacity=portraitOpacity
+  actor.inert=portraitOpacity<.5
+  screen.style.setProperty('--studio',presence)
+  if(leave<1&&presence<1)particles(t,p)
   screen.style.setProperty('--focus',f)
 
   tape.style.transform='translate('+(-x*8+Math.sin(t*.26)*15)+'px,'+(y*6+Math.sin(t*.55)*5)+'px) scale(1.1)'
@@ -152,13 +201,17 @@ function tick(ms){
   copy.forEach((el,i)=>{
     const d=i-p
     el.style.transform='translateY('+d*65+'px)'
-    el.style.opacity=clamp(1.12-Math.abs(d)*2.22)
+    el.style.opacity=i===active ? .66+.34*clamp((.5-Math.abs(d))*7) : 0
   })
   const smile=smileAt(ms-greeting,initialSmile)
   const nod=Math.sin(Math.PI*clamp((ms-greeting)/900))**2
   const lookX=(x*(1-.58*leave)+leave*(.72-.6*end))*(1-.78*smile)
   const lookY=(y*.76-leave*(1-dock)*.68)*(1-.8*smile)-.37*nod+.12*smile
-  if(paint)paint(Math.max(0,p-dock*(1+end)),lookX,lookY,t,hues[active],smile)
+  if(presence>0)renderStudio(p,t,smile,x,y)
+  if(paint&&portraitOpacity>0){
+    const mode=renderStudio&&p<1 ? smooth(p/.205) : Math.min(3,p)
+    paint(Math.max(0,mode-dock*(1+end)),lookX,lookY,t,hues[active],smile)
+  }
 }
 addEventListener('pointermove',ev=>{
   if(ev.pointerType!=='mouse'||motion.matches)return
@@ -167,21 +220,9 @@ addEventListener('pointermove',ev=>{
   py=Math.tanh((b.top+b.height*.39-ev.clientY)/(height*.35))
 })
 document.documentElement.addEventListener('pointerleave',()=>{px=py=0})
-let settle,previousY=0,touching=false
-addEventListener('touchstart',()=>{touching=true},{passive:true})
-addEventListener('touchend',()=>{touching=false})
-addEventListener('touchcancel',()=>{touching=false})
+// Keep every intermediate frame reachable, including in reverse.
 addEventListener('scroll',()=>{
   dirty=true
-  const forward=scrollY>previousY
-  previousY=scrollY
-  clearTimeout(settle)
-  // Finish the reveal if a wheel or trackpad gesture ends between faces.
-  settle=setTimeout(()=>{
-    if(touching||motion.matches||scrollY<0||scrollY>=3*step||$('dialog').open)return
-    const raw=scrollY/step,part=raw%1
-    if(part>.065&&part<.935)go(forward?Math.ceil(raw):Math.floor(raw))
-  },155)
   $('.read-progress').style.transform='scaleX('+scrollY/(document.documentElement.scrollHeight-innerHeight)+')'
   $('header').classList.toggle('solid',scrollY>40)
 },{passive:true})
@@ -191,4 +232,14 @@ resize()
 p=target()
 requestAnimationFrame(tick)
 makeAvatar().then(fn=>{paint=fn;dirty=true}).catch(console.error)
+async function loadStudio(){
+  const canvas=$('#studio')
+  try{renderStudio=await makeStudio(canvas,studioHit)}
+  catch(e){console.warn('3D stage unavailable',e)}
+  if(!renderStudio)renderStudio=await movieStudio(canvas)
+  screen.classList.add('has-studio')
+  player.hidden=false
+  dirty=true
+}
+loadStudio().catch(e=>console.warn('Using portrait view',e))
 import '../eagle.js'

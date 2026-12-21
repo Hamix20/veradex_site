@@ -45,6 +45,10 @@
       <button id="greet" aria-label="لبخند ورادکس" title="برای لبخند روی چهره بزنید"></button>
     </div>
     <canvas id="spark" aria-hidden="true"></canvas><div class="shade"></div><div class="pair" dir="ltr"><i></i>XAU/USD <span>·</span> M5</div>
+    <div class="studio" inert>
+      <canvas id="studio" aria-label="حرکت ورادکس از حالت دستی تا اجرای سفارش آزمایشی پشت میز معامله"></canvas>
+      <button id="studio-greet" type="button" aria-label="لبخند ورادکس" title="برای لبخند روی چهره بزنید" hidden></button>
+    </div>
     <div class="narrative">
       <article>
         <div class="kicker"><span></span>ربات معامله‌گر فارکس و طلا</div>
@@ -67,12 +71,19 @@
         <p>ساعت شروع و پایان، تعداد معاملات و سقف ریسک را مشخص کنید. با فعال کردن ورود خودکار، ورادکس سفارش‌ها را طبق تنظیمات شما اجرا می‌کند.</p>
         <dl class="facts"><div><dt>نوع ورود</dt><dd>خودکار</dd></div><div><dt>زمان‌بندی</dt><dd>ساعت شروع و پایان</dd></div></dl><a href="#overview" class="primary">چارت تمام‌اتومات <i data-lucide="panel-top"></i></a>
       </article>
+      <article inert>
+        <small dir="ltr">04  /  TRADING DESK</small><h2>میز <em>معامله</em></h2>
+        <p>ورادکس پشت میز، نمودار طلا را دنبال می‌کند و یک سفارش خرید آزمایشی روی نمایشگر ثبت می‌کند. این صحنه شبیه‌سازی است.</p>
+        <dl class="facts"><div><dt>نماد</dt><dd dir="ltr">XAU / USD</dd></div><div><dt>نوع حساب</dt><dd>آزمایشی</dd></div></dl><a href="#overview" class="primary">نمای پنل در متاتریدر <i data-lucide="arrow-left"></i></a>
+      </article>
     </div>
     <div class="modes" role="group" aria-label="انتخاب حالت">
       <button><span>01</span>پراپ بورد</button>
       <button><span>02</span>نیمه‌اتومات</button>
       <button><span>03</span>تمام‌اتومات</button>
+      <button><span>04</span>میز معامله</button>
     </div>
+    <button class="play-scene" type="button" aria-pressed="false" hidden><span>پخش سینمایی</span></button>
     <button class="more" aria-label="رفتن به بخش بعدی"><i data-lucide="arrow-left"></i><span>اسکرول کنید</span></button>
   </div>
 </section>
