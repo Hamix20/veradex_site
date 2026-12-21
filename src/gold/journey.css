@@ -56,13 +56,15 @@
 
 @media(min-width:1001px){#nav{gap:clamp(11px,1.7vw,36px)}}
 
-/* Four camera stops. The section scrolls normally, including between stops. */
-#experience{height:715svh;min-height:2900px}
-.studio{position:absolute;top:0;left:0;width:71%;height:100%;opacity:0;pointer-events:none;mask-image:linear-gradient(90deg,black 0 74%,transparent)}
+/* Twenty photographs across four stops. The section scrolls normally, including between stops. */
+#experience{height:950svh;min-height:3900px}
+.studio{position:absolute;top:var(--header);left:0;width:71%;height:calc(100% - var(--header));opacity:0;pointer-events:none;mask-image:linear-gradient(90deg,black 0 74%,transparent)}
 #studio{width:100%;height:100%;display:block}
 .studio:after{content:'';position:absolute;inset:0;background:linear-gradient(#060411a6,transparent 17% 74%,#060312b3),linear-gradient(90deg,#09061770,transparent 26%)}
 #studio-greet{position:absolute;aspect-ratio:.86;translate:-50% -50%;border-radius:50%;pointer-events:auto;touch-action:manipulation;z-index:1}
 .screen{--studio:0}
+/* Fully transparent layers still cost a repaint on machines without a GPU. */
+.screen.covered :is(#tape,#spark,.word,.pair,.halo,.mist,#actor){visibility:hidden}
 #experience .screen:not(.away) .mist{opacity:calc((1 - var(--depart)) * (1 - var(--studio) * .93))}
 .screen:not(.away) .halo{opacity:calc(var(--focus)*(1 - var(--studio)))}
 #experience .screen:not(.away) #tape,#experience .screen:not(.away) #spark{opacity:calc(1 - var(--studio))}
@@ -95,8 +97,6 @@
   .focused .modes button{flex-direction:row;gap:5px;font-size:11px;min-height:24px}
 }
 
-
-.studio video{width:100%;height:100%;object-fit:contain;mask-image:radial-gradient(ellipse 66% 80%,black 64%,transparent 100%)}
 .play-scene:not([hidden]){
   position:absolute;top:calc(var(--header) + 10px);left:var(--edge);display:flex;align-items:center;gap:10px;
   padding:6px 14px;border:1px solid #e8cfaa47;border-radius:32px;background:#110d22c7;

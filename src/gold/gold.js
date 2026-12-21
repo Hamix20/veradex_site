@@ -3,8 +3,7 @@ import '../live/live.css'
 import './gold.css'
 import './journey.css'
 import {smileAt,duration} from './smile.js'
-import {makeStudio} from './studio.js'
-import {movieStudio} from './movie.js'
+import {makeStudio} from './scenes.js'
 import {makeAvatar} from './avatar.js'
 
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
@@ -137,9 +136,9 @@ function journey(f,zoom){
   const approach=renderStudio?smooth(f/.225):0
   const sceneW=studio.clientWidth,sceneH=studio.clientHeight
   const eyeY=actor.offsetTop+actor.offsetWidth*.4
-  const eyeSize=Math.min(sceneH*.94,sceneW*.67)
+  const eyeSize=sceneH*1.057
   const dx=mix((sceneW-width)*.5*approach,X-width*.5,leave)
-  const dy=mix((studio.offsetTop+sceneH*.505-eyeY)*approach,Y-eyeY,leave)
+  const dy=mix((studio.offsetTop+sceneH*.397-eyeY)*approach,Y-eyeY,leave)
   const scale=mix(mix(1+zoom,eyeSize/actor.offsetWidth,approach),size/actor.offsetWidth,leave)
   actor.style.transform='translate(calc(-50% + var(--shift) * '+f*(1-leave)*(1-approach)+' + '+dx+'px),'+dy+'px) scale('+scale+')'
   screen.style.setProperty('--depart',leave)
@@ -169,7 +168,7 @@ function tick(ms){
   const ease=still?1:1-Math.exp(-dt*8)
   x+=((still?0:px)-x)*ease;y+=((still?0:py)-y)*ease
   if(playing){
-    p=Math.min(4,p+dt/(3.2+1.2*Math.cos(Math.PI*p)**6))
+    p=Math.min(4,p+dt/(7.5+2.5*Math.cos(Math.PI*p)**6))
     scrollTo({top:Math.ceil(p*step),behavior:'instant'})
     if(p===4)setPlaying(false)
   }else{
@@ -193,6 +192,7 @@ function tick(ms){
   actor.style.opacity=portraitOpacity
   actor.inert=portraitOpacity<.5
   screen.style.setProperty('--studio',presence)
+  screen.classList.toggle('covered',presence===1&&leave===0)
   if(leave<1&&presence<1)particles(t,p)
   screen.style.setProperty('--focus',f)
 
@@ -234,9 +234,7 @@ requestAnimationFrame(tick)
 makeAvatar().then(fn=>{paint=fn;dirty=true}).catch(console.error)
 async function loadStudio(){
   const canvas=$('#studio')
-  try{renderStudio=await makeStudio(canvas,studioHit)}
-  catch(e){console.warn('3D stage unavailable',e)}
-  if(!renderStudio)renderStudio=await movieStudio(canvas)
+  renderStudio=await makeStudio(canvas,studioHit)
   screen.classList.add('has-studio')
   player.hidden=false
   dirty=true

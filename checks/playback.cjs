@@ -27,6 +27,14 @@ const {pathToFileURL}=require('node:url')
     await page.waitForSelector('.play-scene[aria-pressed=false]')
     assert.equal(movies.length,0)
     console.log('Playback, scroll interrupt, resume, replay and pause passed')
+    // Sweep every cut faster than the photographs can load, both ways.
+    const sweep=async()=>{
+      for(const direction of [1,-1])for(let i=0;i<=40;i++){
+        await page.evaluate(p=>scrollTo({top:p*(document.querySelector('#experience').offsetHeight-innerHeight)/4.55,behavior:'instant'}),direction>0?i/10:4-i/10)
+        await new Promise(r=>setTimeout(r,45))
+      }
+    }
+    await sweep()
     await page.evaluateOnNewDocument(()=>{
       const original=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(type,...args){
@@ -36,15 +44,21 @@ const {pathToFileURL}=require('node:url')
     await page.goto('about:blank')
     await page.setViewport({width:390,height:844})
     await page.goto(url)
-    await page.waitForSelector('.has-studio video')
-    await page.evaluate(()=>document.querySelectorAll('.modes button')[3].click())
-    await page.waitForFunction(()=>document.querySelector('video').currentTime>13)
-    await page.screenshot({path:'dist/movie-desk.png'})
-    await page.click('.modes button:nth-child(2)')
-    await page.waitForFunction(()=>Math.abs(document.querySelector('video').currentTime-6)<.08)
-    await page.screenshot({path:'dist/movie-semi.png'})
+    await page.waitForSelector('.has-studio canvas[data-renderer=canvas]')
+    await sweep()
+    // Four stops must show four different, non-empty pictures.
+    const pictures=new Set()
+    for(let i=0;i<4;i++){
+      await page.evaluate(i=>document.querySelectorAll('.modes button')[i].click(),i)
+      await page.waitForSelector('.screen[data-index="'+(i+1)+'"]')
+      await new Promise(r=>setTimeout(r,2200))
+      const light=await page.$eval('#studio',c=>[...c.getContext('2d').getImageData(0,0,c.width,c.height).data].reduce((a,b,i)=>i%4<3?a+b:a,0)/(c.width*c.height*3))
+      assert.ok(light>12,'stop '+(i+1)+' is dark: '+light)
+      pictures.add(light.toFixed(2))
+    }
+    assert.equal(pictures.size,4)
     assert.deepEqual(errors,[])
-    if(process.env.STUDIO_ORIGIN)assert.equal(movies.length,1)
-    console.log('Video fallback and reverse seeking passed')
+    assert.equal(movies.length,0)
+    console.log('Fast sweep and 2D canvas fallback passed')
   }finally{await browser.close()}
 })()
