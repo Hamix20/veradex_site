@@ -1,6 +1,12 @@
 import '../style.css'
 import {createIcons, ArrowLeft,  Menu, X, ArrowUp, ChevronDown, ChevronRight, ChevronLeft, Maximize2, UserRound, Crown, Gem, Layers, Moon, CalendarDays, SlidersHorizontal, PanelTop, Send, ShieldCheck, Wallet, Clock3, ChartCandlestick} from 'lucide'
 
+// The downloadable HTML has no HTTP origin. Hosted copies always use their own host.
+if(location.protocol==='file:'){
+  for(const a of document.querySelectorAll('a[href^="/dashboard/"]')){
+    a.href=new URL(a.getAttribute('href'),'https://hamixteam.ir').href
+  }
+}
 const $=q=>document.querySelector(q)
 const icons=()=>createIcons({icons:{ArrowLeft,Menu,X,ArrowUp,ChevronDown,ChevronRight,ChevronLeft,Maximize2,UserRound,Crown,Gem,Layers,Moon,CalendarDays,SlidersHorizontal,PanelTop,Send,ShieldCheck,Wallet,Clock3,ChartCandlestick}})
 const reduced={matches:false}

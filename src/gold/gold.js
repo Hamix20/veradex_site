@@ -2,6 +2,7 @@ import {selectChart} from './product.js'
 import '../live/live.css'
 import './gold.css'
 import './journey.css'
+import {smileAt,duration} from './smile.js'
 import {makeAvatar} from './avatar.js'
 
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
@@ -83,11 +84,12 @@ function target(){
 const terminal=$('.terminal'), portrait=matchMedia('(max-width: 900px), (max-aspect-ratio: 11/10)')
 const smooth=v=>{const f=clamp(v);return f*f*(3-2*f)}
 const mix=(a,b,f)=>a+(b-a)*f
-let greeting=-2000, alternate=1
+let greeting=-Infinity, initialSmile=0
 $('#greet').onclick=()=>{
-  greeting=performance.now()
-  alternate*=-1
-  $('#greet').animate([{boxShadow:'0 0 0 0 #ffdf9faa'}, {boxShadow:'0 0 0 38px #ffdf9f00'}],{duration:750})
+  const now=performance.now()
+  initialSmile=smileAt(now-greeting,initialSmile)
+  greeting=now
+  dirty=true
 }
 
 // Keep the original WebGL scene alive. Move the same head behind the
@@ -131,7 +133,7 @@ function tick(ms){
   if((!dirty&&still)||$('dialog').open)return
   const t=still?0:ms*.001
   const dt=Math.min(.09,(ms-last)*.001)
-  const idle=scrollY>=root.offsetHeight && ms-greeting>1120
+  const idle=scrollY>=root.offsetHeight && ms-greeting>duration
   if(!dirty&&dt<(idle?1/28:1/55))return
   last=ms
   dirty=false
@@ -152,12 +154,11 @@ function tick(ms){
     el.style.transform='translateY('+d*65+'px)'
     el.style.opacity=clamp(1.12-Math.abs(d)*2.22)
   })
-  const pulse=clamp((ms-greeting)/1120)
-  const sway=Math.sin(pulse*2*Math.PI)*Math.sin(pulse*Math.PI)
-  const nod=Math.sin(pulse*Math.PI)**2
-  const lookX=x*(1-.58*leave)+leave*(.72-.6*end)+alternate*sway*.92
-  const lookY=y*.76-leave*(1-dock)*.68-nod*1.14+sway*.45
-  if(paint)paint(Math.max(0,p-dock*(1+end)),lookX,lookY,t,hues[active],pulse)
+  const smile=smileAt(ms-greeting,initialSmile)
+  const nod=Math.sin(Math.PI*clamp((ms-greeting)/900))**2
+  const lookX=(x*(1-.58*leave)+leave*(.72-.6*end))*(1-.78*smile)
+  const lookY=(y*.76-leave*(1-dock)*.68)*(1-.8*smile)-.37*nod+.12*smile
+  if(paint)paint(Math.max(0,p-dock*(1+end)),lookX,lookY,t,hues[active],smile)
 }
 addEventListener('pointermove',ev=>{
   if(ev.pointerType!=='mouse'||motion.matches)return

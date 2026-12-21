@@ -29,7 +29,17 @@ const candles='<div class="candles" aria-hidden="true">'+Array.from({length:60},
   const value=45+Math.sin(i*.35)*12+Math.sin(i*.7)*6-i*.29
   return '<i style="top:'+value+'%;height:'+(5+Math.cos(i*17)*3)+'%"></i>'
 }).join('')+'</div>'
-let user,register=false,stage=0,planId=params().get('plan'),timer
+const registerMode=()=>params().get('auth')==='register'||(!params().has('auth')&&params().has('ref'))
+function authUrl(mode){
+  const next=params()
+  if(mode)next.set('auth',mode)
+  else{
+    next.delete('auth')
+    next.delete('ref')
+  }
+  return '/dashboard/'+(next.size?'?'+next:'')
+}
+let user,stage=0,planId=params().get('plan'),timer
 function notify(text){
   $('#toast').textContent=text
   $('#toast').classList.add('show')
@@ -59,6 +69,7 @@ function go(tab){
 const field=(label,key,type='text',value='',extra='')=>`<label>${label}<input required type="${type}" name="${key}" value="${escape(value)}" ${extra}></label>`
 const password=(label,key,auto)=>field(label,key,'password','',`dir="ltr" maxlength="128" minlength="10" autocomplete="${auto}"`)
 function auth(){
+  const register=registerMode()
   return `<main class="auth">
     <div class="access">
       ${brand}<h1>${register?'ساخت حساب کاربری':'ورود به پنل کاربری'}</h1>
@@ -69,7 +80,7 @@ function auth(){
         ${password(register?'رمز عبور (حداقل ۱۰ کاراکتر)':'رمز عبور','password',register?'new-password':'current-password')}
         <button class="primary">${register?'ساخت حساب':'ورود به حساب'} ${icon('arrow-left')}</button>
       </form>
-      <button class="switch" data-do="switch">${register?'قبلاً ثبت‌نام کرده‌اید؟ ورود':'حساب ندارید؟ ثبت‌نام کنید'}</button>
+      <a class="switch" href="${escape(authUrl(register?'login':'register'))}" data-do="switch">${register?'قبلاً ثبت‌نام کرده‌اید؟ ورود':'حساب ندارید؟ ثبت‌نام کنید'}</a>
       <a class="back" href="/">${icon('home')} بازگشت به صفحهٔ اصلی</a>
     </div>
     <div class="cover">${candles}${portrait}<span dir="ltr">VERADEX <b>/</b> EXPERT</span></div>
@@ -264,7 +275,7 @@ app.onsubmit=async event=>{
     user=await request(action,data)
     if(action==='order'&&current()==='buy')stage=3
     if(action==='settings'||action==='password')notify('تغییرات ذخیره شد.')
-    if(action==='register'&&params().has('ref'))history.replaceState({},'','/dashboard/')
+    if(action==='login'||action==='register')history.replaceState({},'',authUrl())
     render()
   }catch(error){notify(error.message)}
   finally{submit.disabled=false}
@@ -278,11 +289,11 @@ app.onclick=async event=>{
   try{
     if(read){user=await request('read',{id:read});render()}
     if(action==='menu')$('.layout').classList.toggle('open')
-    if(action==='switch'){register=!register;render()}
+    if(action==='switch'){event.preventDefault();history.pushState({},'',el.href);render()}
     if(action==='back'){stage--;render()}
     if(action==='logout'){
       await request('logout',{})
-      user=null;register=false;stage=0
+      user=null;stage=0
       history.replaceState({},'','/dashboard/')
       render()
     }
@@ -297,7 +308,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$('.layout')?.classList.remov
 async function init(){
   try{
     user=await request('me')
-    register=params().has('ref')
+    if(user&&(params().has('auth')||params().has('ref')))history.replaceState({},'',authUrl())
     render()
   }catch{
     app.innerHTML='<div class="loading">اتصال به سرویس حساب برقرار نشد.<button class="soft" data-do="retry">تلاش دوباره</button><a href="/">صفحهٔ اصلی</a></div>'

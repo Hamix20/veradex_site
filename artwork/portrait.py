@@ -60,20 +60,23 @@ for p in mesh.polygons:p.use_smooth=True
 obj.shape_key_add(name='Basis')
 key=obj.shape_key_add(name='Titanium')
 for v,pt in zip(key.data,machine):v.co=pt
-# Pull the cheeks up and lift the brows for the acknowledgement gesture.
-# Weight the front of the mesh only, leaving the skull and collar at rest.
-ack=obj.shape_key_add(name='Acknowledge')
-for v in ack.data:
+# Closed-lip smile. Lift the lip corners along the cheek, relax the
+# inner brows and bring the lower eyelids up without moving the jaw.
+smile=obj.shape_key_add(name='Smile')
+for v in smile.data:
     x,depth,z=v.co
     if depth>=0: continue
     def weight(u,h,w,r):
         return exp(-((abs(x)-u)/w)**2-((.5-z-h)/r)**2)
-    cheek=weight(.104,.447,.055,.047)
-    brow=weight(.08,.353,.063,.025)
-    corner=weight(.053,.552,.026,.024)
-    v.co.z+=.008*cheek+.013*brow+.012*corner
-    v.co.y-=.009*cheek+.005*brow
-    v.co.x+=math.copysign(.006*corner,x)
+    corner=weight(.068,.549,.040,.045)
+    cheek=weight(.103,.459,.048,.057)
+    lid=weight(.079,.405,.047,.015)
+    brow=weight(.038,.366,.036,.023)
+    lip=weight(0,.554,.044,.032)
+    pull=min(1,abs(x)/.048)
+    v.co.z+=.025*corner+.012*cheek+.003*lid+.010*brow-.002*lip
+    v.co.y+=.010*corner-.013*cheek-.003*brow
+    v.co.x+=math.copysign((.014*corner+.004*cheek+.003*brow)*pull,x)
 bpy.ops.export_scene.gltf(filepath=str(base/'src/live/veradex.glb'),export_format='GLB',export_materials='NONE',export_texcoords=True,export_morph=True,export_morph_normal=False)
 # Keep the source looks packed in the editable master file.
 for name in ['trader','human','robot','silver']:
