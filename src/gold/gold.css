@@ -16,7 +16,7 @@ nav,.login,.burger{color:#f2ecff}
 @keyframes shimmer{to{background-position:100% 0}}
 .word{filter:drop-shadow(0 6px 26px #f6c96e18)}
 .shade{background:linear-gradient(transparent 48%,#0904174a 69%,var(--base) 100%),radial-gradient(ellipse at 50% 45%,transparent 42%,#10052270)}
-#actor img{filter:hue-rotate(135deg)}
+#actor img{filter:saturate(.76)}
 #spark{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(90deg,black,transparent 32%,transparent 66%,black)}
 .halo{border-color:#f8cb7d66;box-shadow:0 0 34px #d39bff1a,inset 0 0 25px #ffe2aa14;animation-duration:23s}
 .halo:after{animation:orbit 14s linear infinite reverse}

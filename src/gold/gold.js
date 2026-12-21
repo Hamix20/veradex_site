@@ -1,6 +1,7 @@
 import {selectChart} from './product.js'
 import '../live/live.css'
 import './gold.css'
+import './journey.css'
 import {makeAvatar} from './avatar.js'
 
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
@@ -79,13 +80,59 @@ function target(){
   const f=clamp((raw%1-.085)/.83)
   return motion.matches?Math.round(raw):Math.floor(raw)+f*f*(3-2*f)
 }
+const terminal=$('.terminal'), portrait=matchMedia('(max-width: 900px), (max-aspect-ratio: 11/10)')
+const smooth=v=>{const f=clamp(v);return f*f*(3-2*f)}
+const mix=(a,b,f)=>a+(b-a)*f
+let greeting=-2000, alternate=1
+$('#greet').onclick=()=>{
+  greeting=performance.now()
+  alternate*=-1
+  $('#greet').animate([{boxShadow:'0 0 0 0 #ffdf9faa'}, {boxShadow:'0 0 0 38px #ffdf9f00'}],{duration:750})
+}
+
+// Keep the original WebGL scene alive. Move the same head behind the
+// terminal, then dock it beside the remaining sections.
+function journey(f,zoom){
+  const compact=portrait.matches
+  const exit=scrollY-root.offsetHeight+height
+  const leave=smooth(exit/(height*.52))
+  const dock=smooth((height*.62-terminal.getBoundingClientRect().top)/(height*.42))
+  const chartX=width*(compact ? .50 : .26),chartY=compact ? 80+Math.min(width*.22,height*.16) : height*.34
+  const inHeader=compact&&dock>.96
+  if(inHeader&&actor.parentNode===screen)$('header').append(actor)
+  if(!inHeader&&actor.parentNode!==screen)screen.insertBefore(actor,fire)
+  document.body.classList.toggle('docked',inHeader)
+  const chartSize=Math.min(width*(compact ? .69 : .43),height*.60)
+  const endSize=compact ? 78 : Math.min(width*.39,height*.67)
+  const endX=compact?width-40:width*.163
+  const endY=compact?33:height*.47
+  const size=mix(chartSize,endSize,dock)
+  const X=mix(chartX,endX,dock),Y=mix(chartY,endY,dock)
+  const dx=(X-width*.5)*leave,dy=(Y-actor.offsetTop-actor.offsetWidth*.4)*leave
+  const scale=mix(1+zoom,size/actor.offsetWidth,leave)
+  actor.style.transform='translate(calc(-50% + var(--shift) * '+f*(1-leave)+' + '+dx+'px),'+dy+'px) scale('+scale+')'
+  screen.style.setProperty('--depart',leave)
+  screen.style.setProperty('--dock',dock)
+  screen.style.setProperty('--cx',X+'px')
+  screen.style.setProperty('--cy',Y+'px')
+  screen.style.setProperty('--diameter',size*.83+'px')
+  const away=leave>.94
+  if(away!==$('.narrative').inert){
+    screen.classList.toggle('away',away)
+    for(const el of all('.narrative,.modes,.more'))el.inert=away
+  }
+
+  const end=smooth(1-(document.documentElement.scrollHeight-scrollY-innerHeight)/height)
+  return {leave,dock,end}
+}
 function tick(ms){
   requestAnimationFrame(tick)
   const still=motion.matches
-  if(scrollY>root.offsetHeight||(!dirty&&still)||$('dialog').open)return
+  if((!dirty&&still)||$('dialog').open)return
   const t=still?0:ms*.001
   const dt=Math.min(.09,(ms-last)*.001)
-  if(!dirty&&dt<1/55)return
+  const idle=scrollY>=root.offsetHeight && ms-greeting>1120
+  if(!dirty&&dt<(idle?1/28:1/55))return
   last=ms
   dirty=false
   const ease=still?1:1-Math.exp(-dt*8)
@@ -94,9 +141,10 @@ function tick(ms){
   if(Math.abs(target()-p)<.0005)p=target()
   if(active!==Math.round(p))setActive(Math.round(p))
   const f=clamp(p),zoom=.085*Math.sin(Math.PI*(p%1))**2
-  particles(t,p)
+  const {leave,dock,end}=journey(f,zoom)
+  if(leave<1)particles(t,p)
   screen.style.setProperty('--focus',f)
-  actor.style.transform='translateX(calc(-50% + var(--shift) * '+f+')) scale('+(1+zoom)+')'
+
   tape.style.transform='translate('+(-x*8+Math.sin(t*.26)*15)+'px,'+(y*6+Math.sin(t*.55)*5)+'px) scale(1.1)'
   word.style.transform='translate('+(-x*13)+'px,'+(-f*100+y*6)+'px) scale('+(1+f*.42)+')'
   copy.forEach((el,i)=>{
@@ -104,10 +152,15 @@ function tick(ms){
     el.style.transform='translateY('+d*65+'px)'
     el.style.opacity=clamp(1.12-Math.abs(d)*2.22)
   })
-  if(paint)paint(p,x,y,t,hues[active])
+  const pulse=clamp((ms-greeting)/1120)
+  const sway=Math.sin(pulse*2*Math.PI)*Math.sin(pulse*Math.PI)
+  const nod=Math.sin(pulse*Math.PI)**2
+  const lookX=x*(1-.58*leave)+leave*(.72-.6*end)+alternate*sway*.92
+  const lookY=y*.76-leave*(1-dock)*.68-nod*1.14+sway*.45
+  if(paint)paint(Math.max(0,p-dock*(1+end)),lookX,lookY,t,hues[active],pulse)
 }
 addEventListener('pointermove',ev=>{
-  if(ev.pointerType!=='mouse'||scrollY>root.offsetHeight||motion.matches)return
+  if(ev.pointerType!=='mouse'||motion.matches)return
   const b=actor.getBoundingClientRect()
   px=Math.tanh((ev.clientX-b.left-b.width*.5)/(width*.29))
   py=Math.tanh((b.top+b.height*.39-ev.clientY)/(height*.35))

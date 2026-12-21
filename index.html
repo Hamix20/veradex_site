@@ -17,6 +17,7 @@
         <a class="brand" href="#top" aria-label="ورادکس اکسپرت، صفحه اصلی"><img src="/mark.svg" alt="" width="50" height="46"><span dir="ltr">VERADEX<small>EXPERT</small></span></a>
         <nav id="nav" aria-label="منوی اصلی">
           <a href="#overview">عملکرد</a>
+          <a href="/dashboard/" class="panel-link">پنل کاربری</a>
           <a href="#features">امکانات</a>
           <a href="#plans">اشتراک‌ها</a>
           <a href="https://www.veradex-expert.com/dashboard?tab=demo">ثبت نام</a>
@@ -37,10 +38,11 @@
       <text x="600" y="194" text-anchor="middle" textLength="1180" lengthAdjust="spacingAndGlyphs" fill="url(#silver)">VERADEX</text>
     </svg>
     <div class="halo" aria-hidden="true"><div></div></div>
-    <div id="actor" aria-hidden="true">
+    <div id="actor">
       <img src="/src/live/human.webp" alt="" fetchpriority="high">
       <img class="silver" src="/src/gold/silver.webp" alt="" fetchpriority="high">
-      <canvas id="bust"></canvas>
+      <canvas id="bust" aria-hidden="true"></canvas>
+      <button id="greet" aria-label="واکنش ورادکس" title="روی چهره بزنید"></button>
     </div>
     <canvas id="spark" aria-hidden="true"></canvas><div class="shade"></div><div class="pair" dir="ltr"><i></i>XAU/USD <span>·</span> M5</div>
     <div class="narrative">
@@ -74,13 +76,7 @@
     <button class="more" aria-label="رفتن به بخش بعدی"><i data-lucide="arrow-left"></i><span>اسکرول کنید</span></button>
   </div>
 </section>
-<div class="wrap highlights">
-        <div><i data-lucide="layers"></i><div><strong>۳ حالت کاری</strong><small>پراپ، نیمه و تمام‌اتومات</small></div></div>
-        <div><i data-lucide="shield-check"></i><div><strong>مدیریت ریسک</strong><small>حد روزانه و افت شناور</small></div></div>
-        <div><i data-lucide="panel-top"></i><div><strong>پنل دوزبانه</strong><small>فارسی و انگلیسی</small></div></div>
-        <div><i data-lucide="send"></i><div><strong>اعلان تلگرام</strong><small>گزارش و تصویر نمودار</small></div></div>
-      </div>
-      <section class="wrap tour" id="overview">
+<section class="wrap tour" id="overview">
   <div class="tour-copy">
     <div class="kicker"><span></span>داخل متاتریدر ۵</div>
     <h2>ورادکس روی <em>چارت طلا</em></h2>
@@ -106,6 +102,12 @@
 </section><section class="wrap section" id="features">
         <div class="kicker"><span></span>امکانات اکسپرت</div>
         <h2>کنترل حساب، <em>از یک پنل</em></h2>
+        <div class="wrap highlights">
+        <div><i data-lucide="layers"></i><div><strong>۳ حالت کاری</strong><small>پراپ، نیمه و تمام‌اتومات</small></div></div>
+        <div><i data-lucide="shield-check"></i><div><strong>مدیریت ریسک</strong><small>حد روزانه و افت شناور</small></div></div>
+        <div><i data-lucide="panel-top"></i><div><strong>پنل دوزبانه</strong><small>فارسی و انگلیسی</small></div></div>
+        <div><i data-lucide="send"></i><div><strong>اعلان تلگرام</strong><small>گزارش و تصویر نمودار</small></div></div>
+      </div>
         <div class="features">
           <article><i data-lucide="shield-check"></i><h3>محدودیت‌های حساب</h3><p>برای پراپ بورد و حالت نیمه‌اتومات، سقف سود و زیان روزانه و حد افت شناور را تعیین کنید. قفل روزانه تا نیمه‌شب سرور فعال می‌ماند.</p></article>
           <article><i data-lucide="layers"></i><h3>مدیریت سبد معاملات</h3><p>سود و زیان مجموع موقعیت‌های یک نماد را با حد دلاری یا درصدی مدیریت کنید.</p></article>
@@ -197,6 +199,9 @@
         </div>
       </section>
     </main>
+    <div class="wrap panel-invite"><div><h2>فضای کار <em>ورادکس</em></h2>
+      <p>اشتراک، فایل‌ها و پیام‌هایتان را در یک پنل مدیریت کنید.</p></div>
+      <a class="primary" href="/dashboard/">ورود به پنل کاربری <i data-lucide="arrow-left"></i></a></div>
     <div class="wave" aria-hidden="true"></div><footer class="wrap">
       <span dir="ltr">© Veradex Expert</span>
       <a href="#top">بازگشت به بالا <i data-lucide="arrow-up"></i></a>

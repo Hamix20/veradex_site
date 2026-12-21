@@ -2,6 +2,7 @@ import {build} from 'vite'
 import {readFileSync,writeFileSync} from 'node:fs'
 
 const result=await build({
+  configFile:false,
   build:{
     write:false,
     assetsInlineLimit:4000000,
@@ -16,6 +17,7 @@ const js=items.find(a=>a.isEntry).code
 const inline=(file,mime)=>'data:'+mime+';base64,'+readFileSync('public/'+file).toString('base64')
 const html=page
   .replace(/<link rel="preload"[^>]+>/,'')
+  .replaceAll('href="/dashboard/"','href="https://www.veradex-expert.com/dashboard"')
   .replaceAll('/mark.svg',inline('mark.svg','image/svg+xml'))
   .replace(/<link rel="stylesheet"[^>]+>/,()=>'<style>'+css+'</style>')
   .replace(/<script type="module"[^>]*><\/script>/,()=>'<script type="module">'+js.replace(/<\/script/gi,'<\\/script')+'</script>')

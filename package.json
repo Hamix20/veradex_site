@@ -8,7 +8,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "offline": "node offline.js",
-    "test": "node checks/flight.cjs"
+    "test": "node checks/flight.cjs",
+    "start": "node server/start.js",
+    "demo": "node server/manage.js demo",
+    "manage": "node server/manage.js",
+    "test:panel": "node --test checks/panel.test.js"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.1",

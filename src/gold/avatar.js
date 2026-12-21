@@ -33,7 +33,7 @@ const fragmentShader=`
 varying vec2 vUV;
 varying vec3 vNormal;
 uniform sampler2D face0,face1;
-uniform float stage,phase,blink,clock;
+uniform float stage,phase,blink,clock,pulse;
 uniform vec2 gaze;
 uniform vec3 tint;
 vec4 portrait(sampler2D tex,vec2 eye,bool mechanical){
@@ -82,6 +82,8 @@ void main(){
   color.rgb+=vec3(1.,.55,.11)*mask*(.46*exp(-abs(dist)*545.)+.105*exp(-abs(dist)*67.));
   float sweep=fract(clock*.135)*1.8-.4;
   color.rgb+=vec3(.53,.32,1.)*f*mask*.12*exp(-abs(vUV.x-vUV.y*.27-sweep)*29.);
+  float scan=exp(-85.*abs(vUV.y-.12-.82*pulse));
+  color.rgb+=vec3(.95,.58,.18)*sin(pulse*3.14159)*(scan+.16*rim);
   gl_FragColor=color;
   #include <colorspace_fragment>
 }`
@@ -112,7 +114,7 @@ export async function makeAvatar(){
     tex.wrapS=tex.wrapT=ClampToEdgeWrapping
     uniforms['face'+i]={value:tex}
   })
-  for(const name of ['stage','phase','blink','clock','breath'])uniforms[name]={value:0}
+  for(const name of ['stage','phase','blink','clock','breath','pulse'])uniforms[name]={value:0}
   uniforms.tint={value:new Color()}
   uniforms.turn={value:new Vector2()}
   uniforms.gaze={value:new Vector2()}
@@ -125,12 +127,14 @@ export async function makeAvatar(){
   size()
   new ResizeObserver(size).observe(canvas)
   canvas.addEventListener('webglcontextlost',()=>{poster.hidden=false})
-  return (p,x,y,t,hue)=>{
+  return (p,x,y,t,hue,pulse=0)=>{
     const segment=Math.min(2,Math.floor(p)),phase=p-segment
     uniforms.stage.value=segment
     uniforms.phase.value=phase
     uniforms.gaze.value.set(x,y)
     uniforms.clock.value=t
+    uniforms.pulse.value=pulse
+    mesh.morphTargetInfluences[1]=Math.sin(pulse*Math.PI)**2
     uniforms.breath.value=.005*Math.sin(t*1.72)
     uniforms.blink.value=Math.exp(-Math.pow(((t+1)%5.3-2.7)/.063,2))
     uniforms.turn.value.set(.153*x+.018*Math.sin(t*.8)+.097*Math.sin(phase*Math.PI)*(segment===1?-1:1),.093*y+.011*Math.sin(t*1.3))
