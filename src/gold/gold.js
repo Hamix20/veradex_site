@@ -5,7 +5,7 @@ import {makeAvatar} from './avatar.js'
 
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
 const root=$('#experience'),screen=$('.screen'),actor=$('#actor'),word=$('.word')
-const copy=all('.narrative article'),modes=all('.modes button'),motion=matchMedia('(prefers-reduced-motion: reduce)')
+const copy=all('.narrative article'),modes=all('.modes button'),motion={matches:false}
 const clamp=x=>Math.min(1,Math.max(0,x))
 let paint,active=-1,step,height,width,p=0,px=0,py=0,x=0,y=0,last=0,dirty=true
 const hues=['#ffd585','#ffd589','#d4afff','#ffca68']

@@ -9,7 +9,6 @@ header.solid{background:#07091ceb}
 .highlights,.plan,dialog,nav.open{background:linear-gradient(135deg,#211638,#0a1028 72%,#080815)}
 .terminal{background:linear-gradient(135deg,#241944,#0a112c 58%,#211033)}
 .features article{background:linear-gradient(125deg,#1812329c,#0b102477)}
-@media(prefers-reduced-motion:reduce){.flight{display:none}.brand.in-flight img{opacity:1}}
 .brand span{transition:opacity .32s,transform .32s}
 .brand.in-flight span{opacity:0;transform:translateX(10px)}
 #actor img.silver{filter:none;clip-path:inset(0 0 0 50%)}

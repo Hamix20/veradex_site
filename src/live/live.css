@@ -109,4 +109,3 @@ em{background:none;-webkit-text-fill-color:currentColor;color:var(--tone)}
   .modes button{min-height:25px;font-size:12px}
   .shade{background:linear-gradient(transparent 55%,var(--base))}
 }
-@media(prefers-reduced-motion:reduce){.halo{animation:none}}

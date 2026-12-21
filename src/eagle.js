@@ -11,7 +11,7 @@ function ease(a,b,t){
 }
 
 const TAU=Math.PI*2
-const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const reduce={matches:false} // owner: animate on every system, ignore OS reduce-motion
 const link=document.querySelector('.brand')
 const mark=link.querySelector('img')
 const canvas=document.createElement('canvas')

@@ -89,12 +89,13 @@ export async function makeAvatar(){
   const canvas=document.querySelector('#bust'),poster=document.querySelector('#actor img')
   const silver=document.querySelector('#actor .silver')
   const fallback=()=>{
-    return (p,x,y)=>{
+    // No WebGL2 (GPU blocklisted / acceleration off): keep the photo gently moving.
+    return (p,x,y,t)=>{
       const i=Math.round(p)
       poster.hidden=i===3
       silver.hidden=i===1
       silver.style.clipPath=i===3?'none':'inset(0 0 0 50%)'
-      poster.style.transform=silver.style.transform='perspective(900px) rotateY('+x*5+'deg) rotateX('+(-y*3)+'deg)'
+      poster.style.transform=silver.style.transform='perspective(900px) rotateY('+(x*5+Math.sin(t*.8)*2.5)+'deg) rotateX('+(-y*3+Math.sin(t*1.3)*1.2)+'deg) translateY('+Math.sin(t*1.72)*3+'px)'
     }
   }
   if(!canvas.getContext('webgl2',{alpha:true,antialias:true}))return fallback()

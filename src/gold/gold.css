@@ -136,7 +136,6 @@ dialog .controls span{min-width:0}
   .offer svg,.pair{display:none}
   .shade{background:linear-gradient(transparent 53%,var(--base))}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .facts{display:grid;grid-template-columns:1fr 1.45fr;margin:0 0 28px;border-block:1px solid #e8c2ff30;padding:14px 0}
 .facts div+div{padding-right:17px;border-right:1px solid #ffffff24}
 .facts dt{color:#c6bbd7;font-size:13px}
@@ -159,4 +158,3 @@ dialog .controls span{min-width:0}
   .narrative h1{font-size:clamp(26px,3.55vw,52px)}
   .narrative p{margin-bottom:13px}
 }
-@media(prefers-reduced-motion:reduce){.wave path,.narrative article .facts div{animation:none!important}}

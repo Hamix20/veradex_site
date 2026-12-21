@@ -132,10 +132,8 @@ h2{font-size:clamp(32px,3.2vw,52px);letter-spacing:-.035em;font-weight:850;margi
 .pricing:before{background:radial-gradient(ellipse 42% 60% at 35% 51%,#7f34d12b,transparent)}
 .guide:before{background:radial-gradient(ellipse 29% 42% at 75% 47%,#6122a520,transparent)}
 @supports (animation-timeline:view()){
-  @media(prefers-reduced-motion:no-preference){
     .section:before,.pricing:before,.guide:before,.gallery:after{animation:drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
     @keyframes drift{from{transform:translateY(12%) scale(.91)}to{transform:translateY(-13%) scale(1.09)}}
-  }
 }
 .features svg{width:32px;height:32px;color:#c096ff;transition:transform .35s}
 .features article:hover svg{transform:translateY(-5px);color:var(--gold)}
@@ -293,10 +291,6 @@ dialog input{width:100%;margin-top:14px;padding:10px}
   .highlights>div{padding-right:5%;gap:6px}
   .highlights small{font-size:10px}
   .features{grid-template-columns:100%}
-}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*:before,*:after{animation:none!important;transition:none!important}
 }
 
 

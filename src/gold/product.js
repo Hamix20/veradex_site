@@ -3,7 +3,7 @@ import {createIcons, ArrowLeft,  Menu, X, ArrowUp, ChevronDown, ChevronRight, Ch
 
 const $=q=>document.querySelector(q)
 const icons=()=>createIcons({icons:{ArrowLeft,Menu,X,ArrowUp,ChevronDown,ChevronRight,ChevronLeft,Maximize2,UserRound,Crown,Gem,Layers,Moon,CalendarDays,SlidersHorizontal,PanelTop,Send,ShieldCheck,Wallet,Clock3,ChartCandlestick}})
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const reduced={matches:false}
 const menu=$('.burger'),nav=$('#nav')
 function setMenu(open){
   menu.setAttribute('aria-expanded',open)
