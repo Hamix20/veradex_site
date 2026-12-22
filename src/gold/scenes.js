@@ -149,11 +149,13 @@ varying vec2 at;
 uniform vec3 smear;
 uniform vec2 centre;
 vec4 shot(sampler2D map,vec2 uv,vec2 size){
-  if(smear==vec3(0.))return texture2D(map,uv);
-  vec2 d=(smear.xy+(at-centre)*smear.z)/size;
-  vec4 c=vec4(0.);
-  for(int i=0;i<7;i++)c+=texture2D(map,uv+d*(float(i)/6.-.5));
-  return c/7.;
+  vec4 c=texture2D(map,uv);
+  if(smear!=vec3(0.)){
+    vec2 d=(smear.xy+(at-centre)*smear.z)/size;
+    for(int i=0;i<6;i++)c+=texture2D(map,uv+d*(float(i)/5.-.5));
+    c/=7.;
+  }
+  return c;
 }`
 const roomShader=smearShader+`
 uniform sampler2D photo;uniform float fade;

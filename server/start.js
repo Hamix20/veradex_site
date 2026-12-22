@@ -5,7 +5,7 @@ import {extname,join} from 'node:path'
 import {all,one,run,createUser,passwordHash,matches,day,message,plans,transaction} from './store.js'
 
 const api='/api/veradex/'
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.svg':'image/svg+xml','.glb':'model/gltf-binary','.webp':'image/webp','.png':'image/png'}
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.svg':'image/svg+xml','.glb':'model/gltf-binary','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'}
 const digest=value=>createHash('sha256').update(value).digest('hex')
 function fail(error,status=400){throw Object.assign(Error(error),{status})}
 function send(res,data,status=200){

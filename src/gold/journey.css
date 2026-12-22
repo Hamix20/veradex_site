@@ -145,7 +145,7 @@
 .market{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:26px}
 .market h3{margin:0}
 .market ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.market li{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.market li{text-align:start;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
 .market li span{grid-column:1/-1}
 .market .open :is(b,time){color:var(--gold)}
 .market i{grid-column:1/-1;height:3px;margin-top:7px;border-radius:3px;background:#ffffff1a;overflow:hidden}

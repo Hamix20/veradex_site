@@ -120,7 +120,7 @@ function push(distance){
   if(pos<4*step-1&&renderStudio){
     held=false
     setRolling(distance>0)
-    resumeAt=distance<0?performance.now()+2500:Infinity
+    resumeAt=Infinity
   }
 }
 const busy=e=>e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||$('dialog').open||e.target.closest?.('nav.open')
@@ -176,7 +176,7 @@ function glide(dt,now){
   }
   if(!rolling&&Math.abs(aim-pos)<.4&&Math.abs(speed)<6){speed=0;aim=pos;return false}
   // Critically damped: no overshoot, no jerk. Slower inside the film than on the page.
-  const w=pos<end?4.2:9,h=dt/4
+  const w=pos<end?4.2:14,h=dt/4
   for(let i=0;i<4;i++){
     speed+=(w*w*(aim-pos)-2*w*speed)*h
     pos+=speed*h
