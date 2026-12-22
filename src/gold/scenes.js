@@ -60,8 +60,8 @@ export function posesAt(name,q){
   while(i&&q<at[i])i--
   const t=(q-at[i])/(at[i+1]-at[i]),next=(i+1)%poses.length,turn=lap+(next?0:cycle?1:0)
   return {t,track:mix(track[i]+lap*cycle,track[next]+turn*cycle,t),show:[
-    {i,morph:t,fade:1-smooth((t-.55)/.35),lap:lap*cycle},
-    {i:next,morph:1-t,fade:smooth((t-.1)/.35),lap:turn*cycle}]}
+    {i,morph:t,fade:1-smooth((t-.5)/.16),lap:lap*cycle},
+    {i:next,morph:1-t,fade:smooth((t-.34)/.16),lap:turn*cycle}]}
 }
 function look({cues},p){
   const {start,from,to}=cues.findLast(c=>p>=c.start)||cues[0]
@@ -84,7 +84,7 @@ export function shotWindow(name,q,aspect,t,x,y,leave=0,enter=0){
     ex:at(eye,0)+.009*Math.sin(t*.37)+.013*x,ey:at(eye,1)+.004*Math.sin(t*.53)+.006*y,ez:at(eye,2)}
 }
 
-// Keep the small files, decode only four sets: old GPUs and phones never
+// Keep the small files, decode only three sets: old GPUs and phones never
 // hold all twenty photographs in memory, and no cut waits for the network.
 const blobs=new Map()
 function blob(name){
@@ -126,7 +126,7 @@ function library(make,free,scale=1,model=()=>{}){
       })
     }
     sets.set(name,set)
-    if(sets.size>4){
+    if(sets.size>3){
       const [old,stale]=sets.entries().next().value
       sets.delete(old)
       if(stale.ready)stale.maps.forEach(free)

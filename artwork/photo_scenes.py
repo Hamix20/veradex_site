@@ -217,7 +217,7 @@ def step(shot,q):
     if shot['cycle']:laps=int(q//1);q-=laps
     i=max(k for k in range(len(at)-1) if q>=at[k] or k==0);t=(q-at[i])/(at[i+1]-at[i])
     # Straight paths: only then do both meshes agree on where the body is.
-    return [(i,t,0,1-ease((t-.55)/.35),laps),((i+1)%n,0,1-t,ease((t-.1)/.35),laps+(i+1)//n)]
+    return [(i,t,0,1-ease((t-.5)/.16),laps),((i+1)%n,0,1-t,ease((t-.34)/.16),laps+(i+1)//n)]
 WALK=(-.62,.985)            # laps of the walk shown while the camera follows
 film=[(n,None,4) for n in moves if n not in shots]+[(n,look,3) for look in ('semi','auto') for n in shots]
 start=1
