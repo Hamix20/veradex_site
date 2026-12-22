@@ -24,16 +24,16 @@ F=(0,0,640,360)
 SHOTS={
  'portrait':dict(photo='01-human-portrait',robots=['01-first-change','02-semi-auto','03-full-auto'],head=(215,0,420,300),
   far=.14,relief=.1,face=.17,planes=[(box(0,0,190,360),across(0,.42,190,.32)),(box(0,235,135,360),flat(.5)),(box(462,155,640,360),flat(.62))]),
- 'step':dict(photo='03-first-step',robots=['02b-semi-auto-walk'],head=(236,0,300,66),far=.36,relief=.07,
+ 'step':dict(photo='03-first-step',far=.36,relief=.07,
   planes=[(box(205,0,425,268),flat(.45)),(box(0,262,640,360),down(262,.44,350,1)),([(0,0),(208,0),(208,280),(0,326)],across(0,.95,208,.5)),(box(320,185,505,282),flat(.55))]),
- 'arrive':dict(photo='04-office-walk',robots=['03b-full-auto-arrival'],head=(122,10,180,75),far=.48,relief=.07,
+ 'arrive':dict(photo='04-office-walk',far=.48,relief=.07,
   planes=[(box(85,0,276,240),flat(.4)),(box(0,232,640,360),down(232,.42,345,1)),([(0,0),(88,0),(88,236),(0,256)],across(0,.75,88,.45)),
    (box(200,133,276,225),flat(.48)),(box(342,95,400,182),flat(.58)),([(285,178),(640,178),(640,360),(480,340),(285,300)],across(285,.74,640,1.02)),
    (box(398,100,640,182),across(398,.6,640,.76)),([(290,155),(330,152),(400,205),(440,215),(440,360),(300,350)],flat(.94))]),
  'chair':dict(photo='05-reaching-chair',far=.48,relief=.09,
   planes=[(box(0,0,235,250),across(0,.55,235,.36)),(box(0,250,235,360),down(250,.46,360,.9)),(box(30,160,132,280),flat(.5)),
    ([(262,215),(640,235),(640,360),(262,360)],down(215,.66,330,.95)),(box(262,126,338,222),flat(.58)),(box(338,132,628,228),flat(.6)),([(215,245),(330,235),(360,320),(420,300),(420,360),(200,360)],flat(.98))]),
- 'sit':dict(photo='06-sitting-down',robots=['03c-full-auto-sitting'],head=(275,15,360,110),far=.5,relief=.08,
+ 'sit':dict(photo='06-sitting-down',far=.5,relief=.08,
   planes=[(box(88,0,292,218),flat(.42)),(box(0,212,640,360),down(212,.43,345,1)),(box(0,0,88,290),across(0,.62,88,.48)),
    (box(368,60,432,150),flat(.62)),([(320,150),(450,132),(640,160),(640,360),(372,360),(368,240)],down(140,.82,340,1.08)),
    ([(448,72),(598,34),(598,186),(448,146)],across(448,.62,598,.84)),([(103,115),(150,125),(150,235),(285,235),(250,345),(95,345)],flat(.96))]),
@@ -45,13 +45,13 @@ SHOTS={
    [(203,312),(212,278),(236,266),(262,264),(288,280),(293,306),(283,330),(296,360),(203,360),(222,330)],[(438,262),(445,247),(470,232),(496,238),(520,266),(560,285),(545,310),(500,313),(470,294)]],
   planes=[([(0,45),(120,42),(640,22),(640,200),(420,205),(0,244)],across(0,.86,640,.76)),([(0,238),(420,196),(640,190),(640,360),(0,360)],down(196,.76,360,1.18)),(box(28,0,140,97),flat(.98)),(box(68,248,148,322),flat(1.0)),(box(0,265,48,325),flat(.98))],
   actor=[(F,down(200,1.12,330,1.02)),(box(505,0,640,230),flat(1.24)),(box(350,300,640,360),flat(1.24))]),
- 'focus':dict(photo='09-concentration',robots=['03d-full-auto-focus'],head=(155,30,460,315),far=.16,relief=.12,matte='selfie',
+ 'focus':dict(photo='09-concentration',far=.16,relief=.12,matte='selfie',
   keep=[[(360,300),(395,280),(640,235),(640,360),(360,360)]],face=.13,
   planes=[(box(0,0,430,360),flat(.4)),(box(430,0,560,240),flat(.3))],actor=[(F,flat(1)),([(362,290),(400,276),(640,232),(640,360),(352,360)],flat(1.3))]),
  'click':dict(photo='10-mouse-click',far=.2,relief=.12,matte='hint',
   body=[[(-9,100),(120,146),(190,165),(243,160),(240,178),(330,160),(382,152),(430,152),(462,164),(490,190),(520,215),(542,243),(540,268),(476,278),(400,272),(330,262),(262,268),(210,290),(100,292),(-9,272)]],
   planes=[(box(60,0,200,125),flat(.42)),(box(285,0,640,88),flat(.4)),([(0,85),(180,112),(640,82),(640,360),(0,360)],down(95,.42,330,1.05)),(box(170,105,302,160),flat(.66))]),
- 'trade':dict(photo='11-active-trading',robots=['04-full-auto-trading'],head=(195,20,310,155),far=.5,relief=.12,keep=[[(66,322),(420,322),(420,360),(40,360)],
+ 'trade':dict(photo='11-active-trading',far=.5,relief=.12,keep=[[(66,322),(420,322),(420,360),(40,360)],
    [(238,143),(256,150),(261,153),(264,162),(265,176),(264,192),(269,207),(275,218),(285,224),(300,229),(320,234),(320,250),(230,250),(230,160)]],
   planes=[(box(128,0,268,205),flat(.42)),(box(0,0,96,292),across(0,.62,96,.5)),(box(295,155,372,222),flat(.45)),
    ([(255,214),(640,214),(640,360),(150,360)],down(214,.66,345,1.12)),(box(362,82,462,214),flat(.62)),(box(412,205,452,242),flat(.8)),
@@ -85,11 +85,13 @@ def matte(im,rgb,s,mp):
         if s.get('matte')=='selfie':p=mp.solutions.selfie_segmentation.SelfieSegmentation(model_selection=0).process(lit).segmentation_mask
         else:p=mp.solutions.pose.Pose(static_image_mode=True,enable_segmentation=True).process(lit).segmentation_mask
         p=(p>.5).astype(np.float32)
+    return settle(im,p,s.get('keep',[]))
+def settle(im,p,keep=()):
     # Drop islands, then let the colours settle a band around the outline.
     n,lab,stat,_=cv2.connectedComponentsWithStats(p.astype(np.uint8))
     for i in range(1,n):
         if stat[i,4]<2500:p[lab==i]=0
-    for k in s.get('keep',[]):p=np.maximum(p,polygon(k))
+    for k in keep:p=np.maximum(p,polygon(k))
     k=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(23,23))
     bit=p.astype(np.uint8)
     sure,wide=cv2.erode(bit,k,borderValue=1),cv2.dilate(bit,k)

@@ -186,7 +186,7 @@ function glide(dt,now){
   return true
 }
 
-const terminal=$('.terminal'), portrait=matchMedia('(max-width: 900px), (max-aspect-ratio: 11/10)')
+const terminal=$('.terminal'), title=$('.tour-copy .kicker'), portrait=matchMedia('(max-width: 900px), (max-aspect-ratio: 11/10)')
 const smooth=v=>{const f=clamp(v);return f*f*(3-2*f)}
 const mix=(a,b,f)=>a+(b-a)*f
 let greeting=-Infinity, initialSmile=0
@@ -199,22 +199,25 @@ $('#greet').onclick=studioHit.onclick=()=>{
   dirty=true
 }
 
-// Keep the original WebGL scene alive. Move the same head behind the
-// terminal, then dock it beside the remaining sections.
+// Keep the original WebGL scene alive. Move the same head to the free column beside
+// the sections. On phones there is no such column: it slips into the header before the
+// first line of text reaches the face.
 function journey(f,zoom){
   const compact=portrait.matches
   const exit=scrollY-root.offsetHeight+height
   const leave=smooth(exit/(height*.52))
-  const dock=smooth((height*.62-terminal.getBoundingClientRect().top)/(height*.42))
-  const chartX=width*(compact ? .50 : .26),chartY=compact ? 80+Math.min(width*.22,height*.16) : height*.34
+  const endSize=compact ? 78 : Math.min(width*.39,height*.67)
+  const endX=compact?width-40:width*.163
+  const endY=compact?33:height*.47
+  const chartSize=compact ? Math.min(width*.69,height*.60) : endSize
+  const chartX=compact ? width*.5 : endX,chartY=compact ? 80+Math.min(width*.22,height*.16) : endY
+  const dock=compact
+    ? smooth((chartY+chartSize*.32+height*.2-title.getBoundingClientRect().top)/(height*.18))
+    : smooth((height*.62-terminal.getBoundingClientRect().top)/(height*.42))
   const inHeader=compact&&dock>.96
   if(inHeader&&actor.parentNode===screen)$('header').append(actor)
   if(!inHeader&&actor.parentNode!==screen)screen.insertBefore(actor,fire)
   document.body.classList.toggle('docked',inHeader)
-  const chartSize=Math.min(width*(compact ? .69 : .43),height*.60)
-  const endSize=compact ? 78 : Math.min(width*.39,height*.67)
-  const endX=compact?width-40:width*.163
-  const endY=compact?33:height*.47
   const size=mix(chartSize,endSize,dock)
   const X=mix(chartX,endX,dock),Y=mix(chartY,endY,dock)
   // Match the eye line and size of the portrait with the incoming camera.

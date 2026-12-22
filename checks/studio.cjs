@@ -15,7 +15,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
       await page.goto((process.env.STUDIO_ORIGIN||pathToFileURL('Veradex-Eagle.html').href)+'#experience')
       await page.waitForSelector('.has-studio #studio',{timeout:15000})
       await page.evaluate(()=>document.fonts.ready)
-      const frames=width===390?[0,.24,1,2,3,4]:[0,.24,.39,1,1.3,1.5,2,2.7,3,3.54,4]
+      const frames=width===390?[0,.24,1,2,3,4]:[0,.24,.39,1,1.3,1.6,2,2.09,2.28,2.4,2.7,3,3.3,3.7,4]
       for(const value of frames){
         await page.evaluate(p=>scrollTo({top:p*(document.querySelector('#experience').offsetHeight-document.querySelector('.screen').clientHeight)/4.55,behavior:'instant'}),value)
         await wait(1400)

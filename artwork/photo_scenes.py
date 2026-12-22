@@ -1,8 +1,10 @@
-"""Build the twelve Veradex photo sets. Run photo_layers.py first, then:
+"""Build the twelve photo sets and the seven moving ones. Run photo_layers.py and frame_layers.py first, then:
 blender --background --factory-startup --python-exit-code 1 --python artwork/photo_scenes.py
 
 Every vertex sits on the ray through its photo pixel, so the original camera at the
-origin sees the untouched photograph and any other camera sees real parallax."""
+origin sees the untouched photograph and any other camera sees real parallax.
+In a moving set each key pose is its own mesh. Its shape keys Next and Prev hold the same
+body in the neighbouring poses, so two meshes always travel together and swap on the way."""
 import bpy,json,sys
 import numpy as np
 from math import exp,tan,radians,atan,sin,cos,hypot
@@ -13,8 +15,8 @@ from photo_acts import ACTS,WAVES,LOOP
 web=base/'src/gold/scenes'
 info=json.loads((web/'scenes.json').read_text())
 moves=json.loads((web/'moves.json').read_text())
+shots=json.loads((web/'frames.json').read_text())   # the moving sets
 HALF=tan(radians(15));ASPECT=1672/941
-FRAMES=96
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.render.fps=24;scene.frame_start,scene.frame_end=0,LOOP*24
@@ -64,7 +66,7 @@ def surface(name,depth,keep,step,ratio,collection,mat,rect,pad=0):
     for loop in mesh.loops:
         x,y,z=mesh.vertices[loop.vertex_index].co
         layer.data[loop.index].uv=((.5+x/y/(2*HALF*ASPECT)-x0)/rw,1-(.5-z/y/(2*HALF)-y0)/rh)
-    mesh.materials.append(mat)
+    if mat:mesh.materials.append(mat)
     return obj
 def smile_key(obj,face):
     """Closed-lip smile: lift and widen the corners, raise the cheeks."""
@@ -116,11 +118,32 @@ def perform(obj,name):
             for f in range(0,LOOP*24+1,2):
                 key.value=WAVES[wave](f/24);key.keyframe_insert('value',frame=f)
             key.value=0
+def poses(name,data,group):
+    made=[]
+    for i,pose in enumerate(shots[name]['poses']):
+        whole=data[f'mask{i}'];keep=np.zeros((79,140),bool)
+        for j,k in np.argwhere(whole):keep[min(78,round(j/3)),min(139,round(k/3))]=True
+        depth=np.maximum(data[f'depth{i}']/1024,.5)
+        obj=surface(f'{name}_{i}',depth,keep,1 if name in('walk','approach','around') else 2,1,group,None,[pose['rect'][0]-pose['shift'],*pose['rect'][1:]])
+        for v in obj.data.vertices:
+            x,y,z=v.co;v.co=(x+pose['shift']*2*HALF*ASPECT*y,y,z)
+        obj.shape_key_add(name='Basis');basis=[v.co.copy() for v in obj.data.vertices]
+        for label in ('Next','Prev'):
+            if f'{label.lower()}{i}' not in data:continue
+            go=data[f'{label.lower()}{i}']/16384;key=obj.shape_key_add(name=label,from_mix=False);key.value=0;key.slider_min=-1
+            for v,(x,y,z) in zip(key.data,basis):
+                a,b=.5+x/y/(2*HALF*ASPECT),.5-z/y/(2*HALF)
+                da,db=go[min(78,max(0,round(b*78))),min(139,max(0,round((a-pose['shift'])*139)))];v.co=place(a+da,b+db,1/y)
+        made.append(obj)
+    return made
 objects=[]
 for name in moves:
     group=bpy.data.collections.new(name.title());scene.collection.children.link(group)
     data=np.load(base/'artwork/relief'/(name+'.npz'))
     room=surface(name+'_room',data['room'].astype(float),None,6,1,group,material(name+' room',name+'-room.webp',None),None,.14)
+    if name in shots:
+        made=poses(name,data,group);objects+=[room,*made]
+        print(name,len(room.data.polygons),[len(o.data.polygons) for o in made]);continue
     rect=info[name]['actor']
     actor=surface(name+'_actor',data['actor'].astype(float),data['alpha'],2,1 if name=='portrait' else .3,group,material(name+' actor',name+'-actor.webp',rect),rect)
     perform(actor,name)
@@ -135,10 +158,15 @@ for o in objects:
     snap(o.data.vertices)
     if o.data.shape_keys:
         for key in o.data.shape_keys.key_blocks:snap(key.data)
-bpy.ops.export_scene.gltf(filepath=str(web/'scenes.glb'),export_format='GLB',export_materials='NONE',
-  export_texcoords=False,export_normals=False,export_morph=True,export_morph_normal=False,export_animations=True,export_animation_mode='ACTIONS',
-  export_morph_animation=True,export_frame_step=2,export_try_sparse_sk=False,
-  export_meshopt_compression_enable=True)
+# The moving sets load after the page has opened, so they get a file of their own.
+moving={o for o in objects if o.name.split('_')[0] in shots}
+for file,chosen in (('scenes',set(objects)-moving),('frames',moving)):
+    for o in objects:o.select_set(o in chosen)
+    bpy.ops.export_scene.gltf(filepath=str(web/(file+'.glb')),export_format='GLB',use_selection=True,export_materials='NONE',
+      export_texcoords=False,export_normals=False,export_morph=True,export_morph_normal=False,export_animations=file=='scenes',export_animation_mode='ACTIONS',
+      export_morph_animation=True,export_frame_step=2,export_try_sparse_sk=False,
+      export_meshopt_compression_enable=True)
+for o in objects:o.select_set(False)
 
 # Editable film: one set every 40 units, a keyed off-axis camera each, bound on the timeline.
 scene.render.resolution_x,scene.render.resolution_y=1024,896
@@ -149,29 +177,100 @@ window=1024/896
 def curves(data):
     a=data.animation_data
     return [c for layer in a.action.layers for strip in layer.strips for bag in strip.channelbags for c in bag.fcurves] if a and a.action else []
-for n,name in enumerate(moves):
-    for kind in ('room','actor'):bpy.data.objects[f'{name}_{kind}'].location.x=40*n
-    cam=bpy.data.cameras.new(name.title()+' camera')
-    obj=bpy.data.objects.new(cam.name,cam);bpy.data.collections[name.title()].objects.link(obj)
+def swap(name,look,i):
+    """Pose material: body plus one look's head, faded by the object colour."""
+    shot=shots[name];mat=bpy.data.materials.new(f'{name} {look} {i}');mat.use_nodes=True;mat.surface_render_method='BLENDED'
+    t=mat.node_tree;t.nodes.clear();add=t.nodes.new;link=t.links.new
+    x,y,w,h=shot['poses'][i]['cell'];sx,sy,sw,sh,dx,dy=shot['heads'][i]
+    uv=add('ShaderNodeUVMap');parts=[]
+    for file,(ox,oy,ow,oh) in ((name+'-body.webp',(0,0,w,h)),(f'{name}-{look}.webp',(dx-x,dy-y,sw,sh))):
+        tex=add('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(web/file),check_existing=True);tex.extension='CLIP'
+        W,H=tex.image.size;cx,cy=(x,y) if file.endswith('body.webp') else (sx,sy)
+        # pose uv (origin bottom left) to atlas uv
+        move=add('ShaderNodeMapping');move.inputs['Scale'].default_value=(w/W,h/H,1)
+        move.inputs['Location'].default_value=((cx-ox)/W,1-(cy-oy+h)/H,0)
+        link(uv.outputs[0],move.inputs[0]);link(move.outputs[0],tex.inputs[0])
+        if not file.endswith('body.webp'):      # neighbours in the atlas stay out
+            split=add('ShaderNodeSeparateXYZ');link(uv.outputs[0],split.inputs[0]);gate=None
+            for axis,lo,hi in ((0,ox/w,(ox+ow)/w),(1,1-(oy+oh)/h,1-oy/h)):
+                for op,edge in (('GREATER_THAN',lo),('LESS_THAN',hi)):
+                    m=add('ShaderNodeMath');m.operation=op;link(split.outputs[axis],m.inputs[0]);m.inputs[1].default_value=edge
+                    if gate:
+                        k=add('ShaderNodeMath');k.operation='MULTIPLY';link(gate.outputs[0],k.inputs[0]);link(m.outputs[0],k.inputs[1]);gate=k
+                    else:gate=m
+            k=add('ShaderNodeMath');k.operation='MULTIPLY';link(tex.outputs['Alpha'],k.inputs[0]);link(gate.outputs[0],k.inputs[1]);alpha=k.outputs[0]
+        else:alpha=tex.outputs['Alpha']
+        glow=add('ShaderNodeEmission');link(tex.outputs['Color'],glow.inputs[0]);parts.append((glow,alpha))
+    fade=add('ShaderNodeObjectInfo');clear=add('ShaderNodeBsdfTransparent');out=add('ShaderNodeOutputMaterial')
+    total=add('ShaderNodeMath');total.operation='ADD';link(parts[0][1],total.inputs[0]);link(parts[1][1],total.inputs[1])
+    share=add('ShaderNodeMath');share.operation='DIVIDE';link(parts[1][1],share.inputs[0]);link(total.outputs[0],share.inputs[1])
+    face=add('ShaderNodeMixShader');link(share.outputs[0],face.inputs[0]);link(parts[0][0].outputs[0],face.inputs[1]);link(parts[1][0].outputs[0],face.inputs[2])
+    see=add('ShaderNodeMath');see.operation='MULTIPLY';link(total.outputs[0],see.inputs[0]);link(fade.outputs['Alpha'],see.inputs[1])
+    mix=add('ShaderNodeMixShader');link(see.outputs[0],mix.inputs[0]);link(clear.outputs[0],mix.inputs[1]);link(face.outputs[0],mix.inputs[2]);link(mix.outputs[0],out.inputs[0])
+    for k,node in enumerate(t.nodes):node.location=(220*(k%7),-260*(k//7))
+    return mat
+def ease(v):
+    v=min(1,max(0,v));return v*v*(3-2*v)
+def step(shot,q):
+    """Poses on screen at q: (index, Next, Prev, opacity, laps). Same rule as src/gold/scenes.js."""
+    at,n,laps=shot['at'],len(shot['poses']),0
+    if shot['cycle']:laps=int(q//1);q-=laps
+    i=max(k for k in range(len(at)-1) if q>=at[k] or k==0);t=(q-at[i])/(at[i+1]-at[i])
+    # Straight paths: only then do both meshes agree on where the body is.
+    return [(i,t,0,1-ease((t-.55)/.35),laps),((i+1)%n,0,1-t,ease((t-.1)/.35),laps+(i+1)//n)]
+WALK=(-.62,.985)            # laps of the walk shown while the camera follows
+film=[(n,None,4) for n in moves if n not in shots]+[(n,look,3) for look in ('semi','auto') for n in shots]
+start=1
+for n,(name,look,seconds) in enumerate(film):
+    group=bpy.data.collections[name.title()];shot=shots.get(name);frames=seconds*24;away=40*n
+    parts=[bpy.data.objects[name+'_room']]+([bpy.data.objects[f'{name}_{i}'] for i in range(len(shot['poses']))] if shot else [bpy.data.objects[name+'_actor']])
+    if look=='auto':
+        twins=[]
+        for o in parts:
+            o=o.copy();o.animation_data_clear();group.objects.link(o);twins.append(o)
+        parts=twins
+    for o in parts:o.location.x=away
+    if shot:
+        for i,o in enumerate(parts[1:]):
+            if not o.data.materials:o.data.materials.append(None)
+            o.material_slots[0].link='OBJECT';o.material_slots[0].material=swap(name,look,i)
+    cam=bpy.data.cameras.new(f'{name.title()} {look or "human"} camera')
+    obj=bpy.data.objects.new(cam.name,cam);group.objects.link(obj)
     obj.rotation_euler=(radians(90),0,0);cam.sensor_fit='VERTICAL';cam.clip_start=.02
-    start=1+n*FRAMES
-    for k in (0,1):
-        ex,ey,ez=moves[name]['eye'][k];u,v,zoom=moves[name]['view'][k]
+    follow=moves[name].get('follow',0)
+    for f in (range(0,frames,2) if shot else (0,frames-1)):
+        k=f/(frames-1);frame=start+f
+        mix=lambda pair,i:pair[0][i]+(pair[1][i]-pair[0][i])*k
+        ex,ey,ez=(mix(moves[name]['eye'],i) for i in range(3));u,v,zoom=(mix(moves[name]['view'],i) for i in range(3))
+        if shot:
+            q=WALK[0]+(WALK[1]-WALK[0])*k if shot['cycle'] else k
+            on={i:(a,b,o,l) for i,a,b,o,l in step(shot,q)}
+            for i,o in enumerate(parts[1:]):
+                a,b,fade,lap=on.get(i,(0,0,0,0));keys=o.data.shape_keys.key_blocks
+                for label,value in (('Next',a),('Prev',b)):
+                    if label in keys:keys[label].value=value;keys[label].keyframe_insert('value',frame=frame)
+                o.color[3]=fade;o.keyframe_insert('color',index=3,frame=frame)
+                o.location.x=away+lap*shot['cycle']*2*HALF*ASPECT;o.keyframe_insert('location',index=0,frame=frame)
+                # Hidden copies must not cost render time.
+                o.hide_render=not fade;o.keyframe_insert('hide_render',frame=frame)
+            (i,a,_,_,l),(j,_,_,_,m)=step(shot,q);x,y=shot['track'][i]+l*shot['cycle'],shot['track'][j]+m*shot['cycle']
+            if follow:u+=x+(y-x)*a
         half=1/zoom/2;wide=half*window/ASPECT
         u=min(1-wide,max(wide,u));v=min(1-half,max(half,v))
         far=1-ez;size=2*HALF/zoom
-        frame=start+k*(FRAMES-1)
-        obj.location=(40*n+ex,ez,ey);obj.keyframe_insert('location',frame=frame)
+        obj.location=(away+ex,ez,ey);obj.keyframe_insert('location',frame=frame)
         cam.angle=2*atan(size/2/far);cam.keyframe_insert('lens',frame=frame)
         # Lens shift is measured in units of the larger image side.
         cam.shift_x=((u-.5)*2*HALF*ASPECT-ex)/(size*window);cam.shift_y=((.5-v)*2*HALF-ey)/(size*window)
         cam.keyframe_insert('shift_x',frame=frame);cam.keyframe_insert('shift_y',frame=frame)
-    keys=bpy.data.objects[name+'_actor'].data.shape_keys
-    for curve in curves(keys):curve.modifiers.new('CYCLES')
-    for label,*_,wave in [a[:5] for a in ACTS[name]]:
-        if wave=='go':
-            for f,v in ((start,0),(start+FRAMES-1,1)):keys.key_blocks[label].value=v;keys.key_blocks[label].keyframe_insert('value',frame=f)
-    marker=scene.timeline_markers.new(name,frame=start);marker.camera=obj
+    if not shot:
+        keys=parts[1].data.shape_keys
+        for curve in curves(keys):curve.modifiers.new('CYCLES')
+        for label,*_,wave in [a[:5] for a in ACTS[name]]:
+            if wave=='go':
+                for f,v in ((start,0),(start+frames-1,1)):keys.key_blocks[label].value=v;keys.key_blocks[label].keyframe_insert('value',frame=f)
+    marker=scene.timeline_markers.new(' '.join(filter(None,(name,look))),frame=start);marker.camera=obj
     if n==0:scene.camera=obj
-scene.frame_start,scene.frame_end=1,FRAMES*len(moves)
+    start+=frames
+scene.frame_start,scene.frame_end=1,start-1
 bpy.ops.wm.save_as_mainfile(filepath=str(base/'artwork/Photo-Scenes.blend'),compress=True,relative_remap=True)

@@ -36,6 +36,29 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
         }),'greet',width+' '+id)
       }
     }
+    // From the film to the calculator, no section may ever cover the face. In the phone header it sits on top.
+    for(const [width,height] of [[1440,900],[1024,768],[390,844]]){
+      await page.setViewport({width,height})
+      await page.goto('about:blank')
+      await page.goto(pathToFileURL('Veradex-Eagle.html').href+'#experience')
+      await page.waitForSelector('.has-studio')
+      const covered=await page.evaluate(async()=>{
+        const found=[],end=document.querySelector('#tools').offsetTop
+        for(let y=document.querySelector('#experience').offsetHeight-innerHeight;y<end;y+=innerHeight*.05){
+          scrollTo({top:y,behavior:'instant'})
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+          const face=document.querySelector('#greet').getBoundingClientRect()
+          if(document.querySelector('header #actor')||getComputedStyle(document.querySelector('#actor')).opacity<.1)continue
+          for(const el of document.querySelectorAll('.terminal,.gallery,.settings,.tour-copy>*')){
+            const b=el.getBoundingClientRect()
+            if(b.width&&b.left<face.right&&b.right>face.left&&b.top<face.bottom&&b.bottom>face.top)found.push([Math.round(y),el.className||el.tagName])
+          }
+        }
+        return found
+      })
+      assert.deepEqual(covered,[],width+' face covered')
+      console.log(width,'face stays clear of the chart')
+    }
     await page.evaluateOnNewDocument(()=>{
       const original=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(type,...args){
