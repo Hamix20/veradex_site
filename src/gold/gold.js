@@ -3,8 +3,9 @@ import '../live/live.css'
 import './gold.css'
 import './journey.css'
 import {smileAt,duration} from './smile.js'
-import {makeStudio} from './scenes.js'
+import {makeStudio,pace} from './scenes.js'
 import {makeAvatar} from './avatar.js'
+import {mountTools} from './tools.js'
 
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
 const root=$('#experience'),screen=$('.screen'),actor=$('#actor'),word=$('.word')
@@ -56,12 +57,21 @@ function resize(){
   }
   dirty=true
 }
+// Jump straight to a stop. The stage flies between the two sets instead of flicking through all of them.
 function go(i){
-  if(i===5){selectChart(2);return $('#overview').scrollIntoView({behavior:motion.matches?'instant':'smooth'})}
-  scrollTo({top:i*step,behavior:motion.matches?'instant':'smooth'})
+  scrollTo({top:i*step,behavior:'instant'})
+  pos=aim=wrote=scrollY
+  speed=0
+  p=i
+  hold(true)
+  dirty=true
 }
 modes.forEach((b,j)=>b.onclick=()=>go(j+1))
-$('.more').onclick=()=>go(active+1)
+$('.more').onclick=()=>{
+  if(active<4)return hold(false)
+  selectChart(2)
+  $('#overview').scrollIntoView({behavior:'smooth'})
+}
 copy.slice(1,4).forEach((a,i)=>a.querySelector('a').onclick=e=>{
   e.preventDefault()
   selectChart(i)
@@ -80,25 +90,100 @@ function setActive(i){
 function target(){
   return Math.max(0,Math.min(4,scrollY/step))
 }
-// Optional continuous walk. A wheel, touch, key or navigation click
-// immediately hands the current position back to native scrolling.
+// The scroll engine. A wheel or key only adds distance to a goal; the page follows it
+// like a heavy camera, so separate notches become one glide. Inside the film the goal
+// also travels by itself: one scroll starts it and it keeps playing like a video.
+// Touch stays native, and the film picks up again when the finger and momentum stop.
 const player=$('.play-scene')
-let playing=false
-function setPlaying(on){
-  playing=on
+let pos=scrollY,aim=pos,wrote=pos,speed=0,rolling=false,held=false,touching=false,resumeAt=Infinity,waiting=false
+function setRolling(on){
+  if(on!==rolling)dirty=true
+  rolling=on
   player.setAttribute('aria-pressed',String(on))
-  player.firstElementChild.textContent=on?'توقف پخش':p>=3.999?'پخش دوباره':'پخش سینمایی'
+  player.firstElementChild.textContent=on?'توقف':p>=3.999?'پخش دوباره':'پخش سینمایی'
+}
+function hold(on){
+  held=on
+  resumeAt=Infinity
+  // Coast to rest instead of stopping dead.
+  if(on&&rolling)aim=pos+speed/4.2
+  setRolling(!on)
 }
 player.onclick=()=>{
-  if(p>=3.999&&!playing)p=0
-  setPlaying(!playing)
+  if(p>=3.999&&!rolling)go(0)
+  hold(rolling)
 }
-for(const event of ['wheel','touchmove','pointerdown','keydown']){
-  addEventListener(event,e=>{
-    if(!playing)return
-    if((event==='pointerdown'||event==='keydown'&&['Enter',' '].includes(e.key))&&player.contains(e.target))return
-    setPlaying(false)
-  },{passive:true})
+function push(distance){
+  const end=document.documentElement.scrollHeight-innerHeight
+  if((aim-pos)*distance<0)aim=pos
+  aim=Math.min(end,Math.max(0,aim+distance))
+  if(pos<4*step-1&&renderStudio){
+    held=false
+    setRolling(distance>0)
+    resumeAt=distance<0?performance.now()+2500:Infinity
+  }
+}
+const busy=e=>e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||$('dialog').open||e.target.closest?.('nav.open')
+addEventListener('wheel',e=>{
+  if(busy(e)||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+  e.preventDefault()
+  push(e.deltaY*[1,34,innerHeight][e.deltaMode])
+},{passive:false})
+addEventListener('keydown',e=>{
+  if(busy(e)||e.target.closest('a,button,input,textarea,select,summary')&&e.key===' ')return
+  const page=innerHeight*.85
+  const distance={ArrowDown:90,ArrowUp:-90,PageDown:page,PageUp:-page,' ':e.shiftKey?-page:page}[e.key]
+  if(!distance||e.target.closest('input,textarea,select'))return
+  e.preventDefault()
+  push(distance)
+})
+addEventListener('touchstart',e=>{
+  if(player.contains(e.target))return
+  touching=true
+  aim=pos;speed=0
+  setRolling(false)
+},{passive:true})
+for(const event of ['touchend','touchcancel'])addEventListener(event,()=>{
+  if(touching&&!held&&heading>0)resumeAt=performance.now()+600
+  touching=false
+},{passive:true})
+// Links to a section use the browser's own scrolling; let go of the page first.
+addEventListener('click',e=>{
+  if(!e.target.closest('a[href^="#"]'))return
+  aim=pos;speed=0
+  hold(true)
+},true)
+let heading=0
+function outside(){
+  // Scrollbar, touch, anchors and assistive tech move the page themselves.
+  if(Math.abs(scrollY-wrote)<1.5)return
+  heading=Math.sign(scrollY-wrote)
+  pos=aim=wrote=scrollY
+  speed=0
+  if(rolling)setRolling(false)
+  if(resumeAt<Infinity)resumeAt=performance.now()+600
+}
+// Returns true while this engine, and not the visitor, is moving the page.
+function glide(dt,now){
+  const end=4*step
+  if(now>resumeAt&&!touching){
+    resumeAt=Infinity
+    if(p>.3&&p<3.97)setRolling(true)
+  }
+  if(rolling){
+    if(!waiting)aim=Math.max(aim,Math.min(end,aim+pace(pos/step)*step*dt))
+    if(pos>=end-1&&aim<=end)setRolling(false)
+  }
+  if(!rolling&&Math.abs(aim-pos)<.4&&Math.abs(speed)<6){speed=0;aim=pos;return false}
+  // Critically damped: no overshoot, no jerk. Slower inside the film than on the page.
+  const w=pos<end?4.2:9,h=dt/4
+  for(let i=0;i<4;i++){
+    speed+=(w*w*(aim-pos)-2*w*speed)*h
+    pos+=speed*h
+  }
+  scrollTo({top:pos,behavior:'instant'})
+  wrote=scrollY
+  return true
 }
 
 const terminal=$('.terminal'), portrait=matchMedia('(max-width: 900px), (max-aspect-ratio: 11/10)')
@@ -158,28 +243,24 @@ function journey(f,zoom){
 function tick(ms){
   requestAnimationFrame(tick)
   const still=motion.matches
-  if((!dirty&&still)||$('dialog').open)return
+  if($('dialog').open)return
   const t=still?0:ms*.001
   const dt=Math.min(.09,(ms-last)*.001)
   const idle=scrollY>=root.offsetHeight && ms-greeting>duration
-  if(!dirty&&dt<(idle?1/28:1/63))return
+  if(!dirty&&!rolling&&aim===pos&&dt<(idle?1/28:1/125))return
   last=ms
   dirty=false
   const ease=still?1:1-Math.exp(-dt*8)
   x+=((still?0:px)-x)*ease;y+=((still?0:py)-y)*ease
-  if(playing){
-    p=Math.min(4,p+dt/(7.5+2.5*Math.cos(Math.PI*p)**6))
-    scrollTo({top:Math.ceil(p*step),behavior:'instant'})
-    if(p===4)setPlaying(false)
-  }else{
-    const goal=target(),delta=(goal-p)*ease
-    p+=Math.sign(delta)*Math.min(Math.abs(delta),dt*2.35)
-    if(Math.abs(goal-p)<.0005)p=goal
-    const replay=p>=3.999
-    if(replay!==player.hasAttribute('data-replay')){
-      player.toggleAttribute('data-replay',replay)
-      setPlaying(false)
-    }
+  const gliding=glide(dt,ms),goal=target()
+  if(gliding&&pos<=4*step)p=Math.max(0,pos/step)
+  else if(Math.abs(goal-p)>.45)p=goal
+  else p+=(goal-p)*(1-Math.exp(-dt*7))
+  if(Math.abs(goal-p)<.0005)p=goal
+  const replay=p>=3.999
+  if(replay!==player.hasAttribute('data-replay')){
+    player.toggleAttribute('data-replay',replay)
+    setRolling(rolling&&!replay)
   }
   if(active!==Math.round(p))setActive(Math.round(p))
   const f=clamp(p),zoom=.085*Math.sin(Math.PI*(p%1))**2
@@ -187,14 +268,16 @@ function tick(ms){
   const show=smooth((p-.212)/.055)*(1-smooth(leave*1.8))
   const presence=renderStudio?show:0
   studio.style.opacity=presence
-  studio.inert=presence<.5
+  if(studio.inert!==presence<.5)studio.inert=presence<.5
   const portraitOpacity=renderStudio&&leave>0?smooth((leave-.38)/.56):1-smooth((presence-.74)/.26)
   actor.style.opacity=portraitOpacity
-  actor.inert=portraitOpacity<.5
+  if(actor.inert!==portraitOpacity<.5)actor.inert=portraitOpacity<.5
   screen.style.setProperty('--studio',presence)
   screen.classList.toggle('covered',presence===1&&leave===0)
   if(leave<1&&presence<1)particles(t,p)
-  screen.style.setProperty('--focus',f)
+  // Everything that reads this is hidden under the film, and writing it restyles the whole stage.
+  if(presence<1||leave>0)screen.style.setProperty('--focus',f)
+  player.style.setProperty('--film',p/4)
 
   tape.style.transform='translate('+(-x*8+Math.sin(t*.26)*15)+'px,'+(y*6+Math.sin(t*.55)*5)+'px) scale(1.1)'
   word.style.transform='translate('+(-x*13)+'px,'+(-f*100+y*6)+'px) scale('+(1+f*.42)+')'
@@ -207,7 +290,7 @@ function tick(ms){
   const nod=Math.sin(Math.PI*clamp((ms-greeting)/900))**2
   const lookX=(x*(1-.58*leave)+leave*(.72-.6*end))*(1-.78*smile)
   const lookY=(y*.76-leave*(1-dock)*.68)*(1-.8*smile)-.37*nod+.12*smile
-  if(presence>0)renderStudio(p,t,smile,x,y)
+  waiting=presence>0&&renderStudio(p,t,smile,x,y)
   if(paint&&portraitOpacity>0){
     const mode=renderStudio&&p<1 ? smooth(p/.205) : Math.min(3,p)
     paint(Math.max(0,mode-dock*(1+end)),lookX,lookY,t,hues[active],smile)
@@ -222,6 +305,7 @@ addEventListener('pointermove',ev=>{
 document.documentElement.addEventListener('pointerleave',()=>{px=py=0})
 // Keep every intermediate frame reachable, including in reverse.
 addEventListener('scroll',()=>{
+  outside()
   dirty=true
   $('.read-progress').style.transform='scaleX('+scrollY/(document.documentElement.scrollHeight-innerHeight)+')'
   $('header').classList.toggle('solid',scrollY>40)
@@ -240,4 +324,5 @@ async function loadStudio(){
   dirty=true
 }
 loadStudio().catch(e=>console.warn('Using portrait view',e))
+mountTools()
 import '../eagle.js'

@@ -12,7 +12,7 @@
     "start": "node server/start.js",
     "demo": "node server/manage.js demo",
     "manage": "node server/manage.js",
-    "test:panel": "node --test checks/panel.test.js"
+    "test:panel": "node --test checks/panel.test.js checks/tools.test.js"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.1",

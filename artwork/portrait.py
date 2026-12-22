@@ -77,7 +77,11 @@ for v in smile.data:
     v.co.z+=.025*corner+.012*cheek+.003*lid+.010*brow-.002*lip
     v.co.y+=.010*corner-.013*cheek-.003*brow
     v.co.x+=math.copysign((.014*corner+.004*cheek+.003*brow)*pull,x)
-bpy.ops.export_scene.gltf(filepath=str(base/'src/live/veradex.glb'),export_format='GLB',export_materials='NONE',export_texcoords=True,export_morph=True,export_morph_normal=False)
+# Short mantissas (0.05 px of the portrait) compress far better.
+for points in [mesh.vertices]+[k.data for k in mesh.shape_keys.key_blocks]:
+    for v in points:v.co=[round(c*16384)/16384 for c in v.co]
+bpy.ops.export_scene.gltf(filepath=str(base/'src/live/veradex.glb'),export_format='GLB',export_materials='NONE',export_texcoords=True,export_morph=True,export_morph_normal=False,
+  export_try_sparse_sk=False,export_meshopt_compression_enable=True)
 # Keep the source looks packed in the editable master file.
 for name in ['trader','human','robot','silver']:
     mat=bpy.data.materials.new(name)

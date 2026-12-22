@@ -20,7 +20,6 @@ nav,.login,.burger{color:#f2ecff}
 #spark{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(90deg,black,transparent 32%,transparent 66%,black)}
 .halo{border-color:#f8cb7d66;box-shadow:0 0 34px #d39bff1a,inset 0 0 25px #ffe2aa14;animation-duration:23s}
 .halo:after{animation:orbit 14s linear infinite reverse}
-.halo:before{background:repeating-conic-gradient(#ffe3a2 0 .2deg,transparent .2deg 2deg)}
 .pair{position:absolute;left:var(--edge);top:45%;display:flex;align-items:center;gap:10px;font:600 12px monospace;letter-spacing:1.6px;color:#fff4d9;text-shadow:0 1px 5px #0e001c;opacity:calc(1 - var(--focus))}
 .pair i{width:7px;aspect-ratio:1;border-radius:50%;background:#ffe5a7;box-shadow:0 0 12px #f9bf52;animation:flash 2s alternate infinite}
 @keyframes flash{to{opacity:.42;box-shadow:0 0 0 6px #ffc75422}}
@@ -142,7 +141,7 @@ dialog .controls span{min-width:0}
 .facts dd{margin:2px 0 0;color:var(--tone);font-weight:680}
 .narrative article:not([inert]) .facts div{animation:enter .5s .1s both}
 .narrative article:not([inert]) .facts div+div{animation-delay:.19s}
-.wave{height:clamp(70px,10vw,190px);position:relative;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 24% 76%,transparent)}
+.wave{content-visibility:auto;height:clamp(70px,10vw,190px);position:relative;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 24% 76%,transparent)}
 .wave svg{width:100%;height:100%;overflow:visible}
 .wave path{fill:none;stroke-width:1;stroke:#ad69ff;stroke-dasharray:100 20;animation:draw 9s linear infinite}
 .wave path:last-child{stroke:#ffd27c;stroke-width:1.55;filter:drop-shadow(0 0 5px #ffbd5b)}

@@ -15,18 +15,36 @@ const {pathToFileURL}=require('node:url')
     await page.waitForSelector('.has-studio canvas#studio')
     await page.click('.play-scene')
     await page.waitForSelector('.screen[data-index="1"]')
-    await page.mouse.wheel({deltaY:125})
+    // Scrolling back pauses. One notch forward must glide, without a stop, and keep playing.
+    await page.mouse.wheel({deltaY:-125})
     await page.waitForSelector('.play-scene[aria-pressed=false]')
-    assert.ok(await page.evaluate(()=>scrollY>0))
-    await page.click('.play-scene')
-    await page.waitForSelector('.play-scene[data-replay]',{timeout:55000})
+    await page.mouse.wheel({deltaY:125})
+    await page.waitForSelector('.play-scene[aria-pressed=true]')
+    await new Promise(r=>setTimeout(r,900))
+    const track=await page.evaluate(()=>new Promise(done=>{
+      const at=[],start=performance.now()
+      const read=now=>{at.push([now-start,scrollY]);now-start<2500?requestAnimationFrame(read):done(at)}
+      requestAnimationFrame(read)
+    }))
+    const speeds=[]
+    for(let t=0;t<2300;t+=100){
+      const near=ms=>track.find(x=>x[0]>=ms)
+      speeds.push((near(t+200)[1]-near(t)[1])/(near(t+200)[0]-near(t)[0])*1000)
+    }
+    assert.ok(Math.min(...speeds)>25,'film stalls: '+speeds.map(Math.round))
+    assert.ok(Math.max(...speeds)<Math.min(...speeds)*3,'film jerks: '+speeds.map(Math.round))
+    while(!await page.$('.play-scene[data-replay]')){
+      await page.mouse.wheel({deltaY:220})
+      await new Promise(r=>setTimeout(r,140))
+      assert.ok(await page.evaluate(()=>document.querySelector('.screen').dataset.index)<5)
+    }
     assert.equal(await page.$eval('.screen',el=>el.dataset.index),'4')
     await page.click('.play-scene')
     await page.waitForSelector('.screen[data-index="0"]')
     await page.click('.play-scene')
     await page.waitForSelector('.play-scene[aria-pressed=false]')
     assert.equal(movies.length,0)
-    console.log('Playback, scroll interrupt, resume, replay and pause passed')
+    console.log('Smooth playback, rewind, replay and pause passed')
     // Sweep every cut faster than the photographs can load, both ways.
     const sweep=async()=>{
       for(const direction of [1,-1])for(let i=0;i<=40;i++){

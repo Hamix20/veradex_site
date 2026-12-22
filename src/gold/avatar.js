@@ -1,10 +1,12 @@
 import {WebGLRenderer,Scene,OrthographicCamera,TextureLoader,ShaderMaterial,Vector2,Color,ClampToEdgeWrapping} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {softwareSmile} from './smile.js'
 import model from '../live/veradex.glb?url'
 import human from '../live/human.webp'
 import robot from './silver.webp'
 
+const loadModel=()=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(model)
 const vertexShader=`
 #include <common>
 #include <morphtarget_pars_vertex>
@@ -90,7 +92,7 @@ export async function makeAvatar(){
   const canvas=document.querySelector('#bust'),poster=document.querySelector('#actor img')
   const silver=document.querySelector('#actor .silver')
   const fallback=async()=>{
-    const [asset]=await Promise.all([new GLTFLoader().loadAsync(model),poster.decode(),silver.decode()])
+    const [asset]=await Promise.all([loadModel(),poster.decode(),silver.decode()])
     const draw=softwareSmile(canvas,asset.scene.getObjectByName('Veradex'),poster,silver)
     return (p,x,y,t,hue,smile)=>{
       const i=Math.round(p)
@@ -106,7 +108,7 @@ export async function makeAvatar(){
   const scene=new Scene(), camera=new OrthographicCamera(-.5,.5,.5,-.5,.01,8)
   camera.position.z=3
   const loader=new TextureLoader()
-  const [asset,...textures]=await Promise.all([new GLTFLoader().loadAsync(model),...[human,robot].map(url=>loader.loadAsync(url))])
+  const [asset,...textures]=await Promise.all([loadModel(),...[human,robot].map(url=>loader.loadAsync(url))])
   const mesh=asset.scene.getObjectByName('Veradex')
   const uniforms={}
   textures.forEach((tex,i)=>{
@@ -127,6 +129,9 @@ export async function makeAvatar(){
   }
   size()
   new ResizeObserver(size).observe(canvas)
+  // Compile before the first frame needs it, otherwise the page freezes while the driver works.
+  await renderer.compileAsync(scene,camera)
+  textures.forEach(tex=>renderer.initTexture(tex))
   canvas.addEventListener('webglcontextlost',()=>{poster.hidden=false})
   return (p,x,y,t,hue,smile=0)=>{
     const segment=Math.min(2,Math.floor(p)),phase=p-segment

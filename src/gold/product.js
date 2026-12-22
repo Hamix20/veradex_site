@@ -144,8 +144,8 @@ const revealObserver=new IntersectionObserver(entries=>{
     revealObserver.unobserve(el)
   }
 },{threshold:.1})
-document.querySelectorAll('.highlights>div,.tour-copy,.terminal,.settings,.gallery,.features article,.section h2,.plan,.pricing h2,.guide>div,details,footer').forEach(el=>revealObserver.observe(el))
-for(const el of document.querySelectorAll('.plan,.features article,.terminal')){
+document.querySelectorAll('.highlights>div,.tour-copy,.terminal,.settings,.gallery,.tools>*,.features article,.section h2,.plan,.pricing h2,.guide>div,details,footer').forEach(el=>revealObserver.observe(el))
+for(const el of document.querySelectorAll('.plan,.features article,.terminal,.tools>*')){
   el.onpointermove=e=>{
     if(reduced.matches||e.pointerType!=='mouse')return
     const b=el.getBoundingClientRect()

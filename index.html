@@ -6,6 +6,16 @@
   <meta name="theme-color" content="#060817">
   <title>ورادکس اکسپرت | ربات معامله‌گر فارکس و طلا</title>
   <meta name="description" content="اکسپرت ورادکس برای متاتریدر ۵ با پنل فارسی و انگلیسی، پراپ بورد، مدیریت ریسک و سبد معاملات، اعلان تلگرام و دموی رایگان ۷ روزه.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:site_name" content="Veradex Expert">
+  <meta property="og:title" content="ورادکس اکسپرت | ربات معامله‌گر فارکس و طلا">
+  <meta property="og:description" content="پنل فارسی متاتریدر ۵ با مدیریت ریسک، پراپ بورد و حالت تمام‌اتومات. دموی رایگان ۷ روزه.">
+  <meta property="og:url" content="https://hamixteam.ir/">
+  <meta property="og:image" content="https://hamixteam.ir/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/mark.svg">
   <script type="module" src="/src/gold/gold.js"></script>
 </head>
@@ -110,7 +120,27 @@
       <div class="controls"><button data-dir="-1" aria-label="نمای قبلی"><i data-lucide="chevron-right"></i></button><span id="caption" aria-live="polite"></span><button data-dir="1" aria-label="نمای بعدی"><i data-lucide="chevron-left"></i></button></div>
     </div>
   </div>
-</section><section class="wrap section" id="features">
+</section>
+<section class="wrap section" id="tools" aria-labelledby="tools-title">
+  <div class="kicker"><span></span>همین حالا امتحان کنید</div>
+  <h2 id="tools-title">حجم سفارش طلا، <em>قبل از ورود</em></h2>
+  <p>پراپ بورد همین حساب را روی چارت انجام می‌دهد. اینجا با عددهای خودتان ببینید.</p>
+  <div class="tools">
+    <form id="lot">
+      <label><span>موجودی حساب</span><output></output><input type="range" name="balance" min="500" max="100000" step="500" value="10000"></label>
+      <label><span>ریسک هر معامله</span><output></output><input type="range" name="risk" min="0.1" max="5" step="0.1" value="1"></label>
+      <label><span>فاصلهٔ حد ضرر در قیمت طلا</span><output></output><input type="range" name="stop" min="1" max="50" step="0.5" value="5"></label>
+      <label><span>نسبت ریسک به سود</span><output></output><input type="range" name="ratio" min="0.5" max="5" step="0.5" value="2"></label>
+    </form>
+    <div class="result" aria-live="polite">
+      <small>حجم محاسبه‌شده</small><strong><b id="lots"></b> لات</strong>
+      <dl><div><dt>زیان در حد ضرر</dt><dd id="loss"></dd></div><div><dt>سود در هدف</dt><dd id="profit"></dd></div></dl>
+      <p id="lot-note"></p>
+    </div>
+    <div class="market"><h3>ساعت بازار</h3><ul id="sessions"></ul></div>
+  </div>
+</section>
+<section class="wrap section" id="features">
         <div class="kicker"><span></span>امکانات اکسپرت</div>
         <h2>کنترل حساب، <em>از یک پنل</em></h2>
         <div class="wrap highlights">
@@ -180,7 +210,7 @@
           <article class="plan">
             <div class="plan-top">
               <i data-lucide="crown"></i>
-              
+              <span class="badge">بیشترین تخفیف</span>
             </div>
             <h3>سالانه</h3>
             
@@ -215,9 +245,11 @@
       <a class="primary" href="/dashboard/">ورود به پنل کاربری <i data-lucide="arrow-left"></i></a></div>
     <div class="wave" aria-hidden="true"></div><footer class="wrap">
       <span dir="ltr">© Veradex Expert</span>
+      <p class="risk">معامله در بازارهای مالی با خطر از دست رفتن سرمایه همراه است. ورادکس ابزار اجرا و مدیریت معامله است و سودی را تضمین نمی‌کند.</p>
       <a href="#top">بازگشت به بالا <i data-lucide="arrow-up"></i></a>
     </footer>
   </div>
+  <div class="quick"><a class="primary" href="#plans">خرید اکسپرت</a><a class="trial" href="/dashboard/?tab=demo">دموی رایگان ۷ روزه</a></div>
   <dialog aria-label="اطلاعات ورادکس">
     <button class="close" aria-label="بستن"><i data-lucide="x"></i></button>
     <div id="panel"></div>
