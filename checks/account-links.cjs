@@ -14,6 +14,9 @@ const {randomBytes}=require('node:crypto')
   let browser
   try{
     await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('server stopped')})])
+    // Telegram and other apps read this picture for link previews.
+    const share=await fetch('http://127.0.0.1:31885/share.jpg')
+    assert.deepEqual([share.status,share.headers.get('content-type')],[200,'image/jpeg'])
     browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true})
     const page=await browser.newPage()
     await page.setViewport({width:1440,height:900})

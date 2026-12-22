@@ -94,7 +94,7 @@ async function handle(req,res){
       createReadStream(src,{start,end}).on('error',()=>res.destroy()).pipe(res)
       return
     }
-    if(path==='/mark.svg'||/^\/assets\/[a-zA-Z0-9._-]+$/.test(path))return file(res,join('dist',path))
+    if(path==='/mark.svg'||path==='/share.jpg'||/^\/assets\/[a-zA-Z0-9._-]+$/.test(path))return file(res,join('dist',path))
     fail('صفحه موجود نیست',404)
   }
   res.setHeader('Cache-Control','no-store')
