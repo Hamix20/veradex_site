@@ -49,25 +49,30 @@ export async function makeStudio(video){
   const stop=()=>{asked=null;if(!video.paused)video.pause()}
   addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   const render=(p,t)=>{
-    const dt=t-last,second=secondAt(p);last=t
-    // One slow page frame is not a pause; a step back is.
-    const back=asked!==null&&second<asked
-    rest=asked===null||back?1:second-asked>.2*dt?0:rest+dt
+    const dt=t-last,second=secondAt(p),first=asked===null;last=t
+    // One slow page frame is not a pause.
+    rest=first?1:Math.abs(second-asked)>.2*dt?0:rest+dt
     asked=second
-    aim(video.currentTime)
+    const at=video.currentTime,resting=rest>=.15
+    aim(at)
     if(video.seeking)return false
-    const resting=rest>=.15&&!back,goal=resting?clear(second):second,gap=goal-video.currentTime
-    // Ahead of the page after such a run: play slowly until the page has caught up.
-    if(!blocked&&!back&&gap>(resting?.03:-2.2)&&gap<7){
+    // Video cannot run backwards smoothly. On a step back the film plays on slowly, and
+    // dissolves to the earlier scene once it is too far ahead.
+    if(second-at>7||second-at<-3){
+      if(first)video.currentTime=clear(second)
+      else if(!veil.getAnimations().length)jump(resting?clear(second):second)
+      return false
+    }
+    const goal=resting?clear(Math.max(second,at)):second,gap=goal-at
+    if(!blocked&&(gap>.03||!resting)){
       // Small differences are left alone: changing the rate all the time costs smoothness.
-      const rate=Math.abs(gap)<.12?1:clamp(Math.round((1+gap*1.6)*10)/10,.3,4)
+      const rate=Math.abs(gap)<.12?1:clamp(Math.round((1+gap*1.6)*10)/10,.6,4)
       if(video.playbackRate!==rate)video.playbackRate=rate
       if(video.paused)video.play().catch(e=>{blocked=e.name==='NotAllowedError'})
       return video.readyState<3
     }
     if(!video.paused)video.pause()
-    if(Math.abs(gap)>1.5)jump(goal)
-    else if(Math.abs(gap)>.06)video.currentTime=goal
+    if(blocked&&Math.abs(gap)>.06)video.currentTime=goal
     return false
   }
   return Object.assign(render,{stop})
