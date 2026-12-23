@@ -1,4 +1,4 @@
-"""Split the Veradex photos into web textures and relief maps for photo_scenes.py.
+"""Split the Veradex photos into web textures and relief maps.
 
 python artwork/photo_layers.py   (needs numpy, scipy, opencv-contrib-python, mediapipe)
 Planes are given in a 640x360 frame as polygon, then two or three (x, y, inverse depth)
@@ -13,8 +13,7 @@ from scipy.interpolate import LinearNDInterpolator
 base=Path(__file__).resolve().parent
 photos=base/'photos'
 relief=base/'relief'
-web=base.parent/'src/gold/scenes'   # the live portrait
-stills=base/'stills'                 # sets that only appear in the films
+web=base.parent/'src/gold/scenes'
 W,H=1672,941
 def box(a,b,c,d):return [(a,b),(c,b),(c,d),(a,d)]
 def flat(d):return [(0,0,d)]
@@ -25,6 +24,19 @@ F=(0,0,640,360)
 SHOTS={
  'portrait':dict(photo='01-human-portrait',robots=['01-first-change','02-semi-auto','03-full-auto'],head=(215,0,420,300),
   far=.14,relief=.1,face=.17,planes=[(box(0,0,190,360),across(0,.42,190,.32)),(box(0,235,135,360),flat(.5)),(box(462,155,640,360),flat(.62))]),
+ 'step':dict(photo='03-first-step',far=.36,relief=.07,
+  planes=[(box(205,0,425,268),flat(.45)),(box(0,262,640,360),down(262,.44,350,1)),([(0,0),(208,0),(208,280),(0,326)],across(0,.95,208,.5)),(box(320,185,505,282),flat(.55))]),
+ 'arrive':dict(photo='04-office-walk',far=.48,relief=.07,
+  planes=[(box(85,0,276,240),flat(.4)),(box(0,232,640,360),down(232,.42,345,1)),([(0,0),(88,0),(88,236),(0,256)],across(0,.75,88,.45)),
+   (box(200,133,276,225),flat(.48)),(box(342,95,400,182),flat(.58)),([(285,178),(640,178),(640,360),(480,340),(285,300)],across(285,.74,640,1.02)),
+   (box(398,100,640,182),across(398,.6,640,.76)),([(290,155),(330,152),(400,205),(440,215),(440,360),(300,350)],flat(.94))]),
+ 'chair':dict(photo='05-reaching-chair',far=.48,relief=.09,
+  planes=[(box(0,0,235,250),across(0,.55,235,.36)),(box(0,250,235,360),down(250,.46,360,.9)),(box(30,160,132,280),flat(.5)),
+   ([(262,215),(640,235),(640,360),(262,360)],down(215,.66,330,.95)),(box(262,126,338,222),flat(.58)),(box(338,132,628,228),flat(.6)),([(215,245),(330,235),(360,320),(420,300),(420,360),(200,360)],flat(.98))]),
+ 'sit':dict(photo='06-sitting-down',far=.5,relief=.08,
+  planes=[(box(88,0,292,218),flat(.42)),(box(0,212,640,360),down(212,.43,345,1)),(box(0,0,88,290),across(0,.62,88,.48)),
+   (box(368,60,432,150),flat(.62)),([(320,150),(450,132),(640,160),(640,360),(372,360),(368,240)],down(140,.82,340,1.08)),
+   ([(448,72),(598,34),(598,186),(448,146)],across(448,.62,598,.84)),([(103,115),(150,125),(150,235),(285,235),(250,345),(95,345)],flat(.96))]),
  'terminal':dict(photo='07-at-the-terminal',far=.5,relief=.07,keep=[[(262,268),(372,268),(398,322),(392,345),(318,356),(240,345),(238,320)]],
   planes=[(box(552,0,640,175),flat(.45)),(box(0,184,640,360),down(184,.42,335,1)),(box(0,0,88,262),across(0,.72,88,.5)),(box(540,120,640,235),flat(.52)),
    (box(78,186,550,325),flat(.8)),(box(78,158,550,187),down(158,.62,187,.8)),(box(118,58,190,158),flat(.6)),(box(190,70,492,136),flat(.6))]),
@@ -39,6 +51,11 @@ SHOTS={
  'click':dict(photo='10-mouse-click',far=.2,relief=.12,matte='hint',
   body=[[(-9,100),(120,146),(190,165),(243,160),(240,178),(330,160),(382,152),(430,152),(462,164),(490,190),(520,215),(542,243),(540,268),(476,278),(400,272),(330,262),(262,268),(210,290),(100,292),(-9,272)]],
   planes=[(box(60,0,200,125),flat(.42)),(box(285,0,640,88),flat(.4)),([(0,85),(180,112),(640,82),(640,360),(0,360)],down(95,.42,330,1.05)),(box(170,105,302,160),flat(.66))]),
+ 'trade':dict(photo='11-active-trading',far=.5,relief=.12,keep=[[(66,322),(420,322),(420,360),(40,360)],
+   [(238,143),(256,150),(261,153),(264,162),(265,176),(264,192),(269,207),(275,218),(285,224),(300,229),(320,234),(320,250),(230,250),(230,160)]],
+  planes=[(box(128,0,268,205),flat(.42)),(box(0,0,96,292),across(0,.62,96,.5)),(box(295,155,372,222),flat(.45)),
+   ([(255,214),(640,214),(640,360),(150,360)],down(214,.66,345,1.12)),(box(362,82,462,214),flat(.62)),(box(412,205,452,242),flat(.8)),
+   ([(465,88),(640,0),(640,330),(530,250),(465,225)],across(465,.62,640,1.1)),([(0,165),(45,165),(75,240),(120,360),(0,360)],flat(.97))]),
  'coffee':dict(photo='12-session-end',far=.13,relief=.12,keep=[[(280,181),(315,181),(315,212),(302,221),(284,220)]],
   planes=[(box(90,0,322,220),flat(.42)),(box(0,0,92,360),across(0,.62,92,.5)),(box(322,250,560,360),down(250,.4,360,.7)),(box(322,195,520,345),flat(.5)),
    ([(545,75),(588,30),(640,20),(640,360),(545,300)],across(545,.98,640,1.16)),([(55,175),(110,165),(110,360),(60,360)],flat(.97))]),
@@ -101,7 +118,7 @@ def face_relief(rgb,mp,landmarks=False):
     return cv2.GaussianBlur(cv2.resize(z*inside.clip(0,1),(W,H)),(0,0),5)
 def share(x0,y0,x1,y1):return [round(float(v),5) for v in (x0/W,y0/H,(x1-x0)/W,(y1-y0)/H)]
 def save(name,im,q):
-    cv2.imwrite(str((web if name.startswith('portrait') else stills)/(name+'.webp')),im,[cv2.IMWRITE_WEBP_QUALITY,q])
+    cv2.imwrite(str(web/(name+'.webp')),im,[cv2.IMWRITE_WEBP_QUALITY,q])
 def layer(name):
     import mediapipe as mp
     s=SHOTS[name]
@@ -162,12 +179,11 @@ def layer(name):
         def grey(v,lo,hi):return cv2.cvtColor((255*((v-lo)/(hi-lo)).clip(0,1)).astype(np.uint8),cv2.COLOR_GRAY2BGR)
         green=np.uint8([60,190,60])
         cut=(actor*a[...,None]+green*(1-a[...,None])).astype(np.uint8)
-        room=cv2.resize(cv2.imread(str((web if name=='portrait' else stills)/(name+'-room.webp'))),(W,H))
+        room=cv2.resize(cv2.imread(str(web/(name+'-room.webp'))),(W,H))
         sheet=np.hstack([cv2.resize(v,(640,360),interpolation=cv2.INTER_AREA) for v in (cut,room,grey(depth,0,1.4),grey(body*a,.8,1.5))])
         cv2.imwrite(str(Path(sys.argv[1])/('layer-'+name+'.jpg')),sheet)
     return name,info
 if __name__=='__main__':
-    web.mkdir(exist_ok=True);stills.mkdir(exist_ok=True)
+    web.mkdir(exist_ok=True)
     with ProcessPoolExecutor(4) as pool:info=dict(pool.map(layer,SHOTS))
-    (stills/'scenes.json').write_text(json.dumps(info,separators=(',',':'))+'\n')
-    (web/'scenes.json').write_text(json.dumps(dict(portrait=info['portrait']),separators=(',',':'))+'\n')
+    (web/'scenes.json').write_text(json.dumps(info,separators=(',',':'))+'\n')
