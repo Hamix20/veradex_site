@@ -61,6 +61,7 @@
 #experience{height:1300svh;min-height:5300px}
 .studio{position:absolute;top:var(--header);left:0;width:71%;height:calc(100% - var(--header));opacity:0;pointer-events:none;mask-image:linear-gradient(90deg,black 0 74%,transparent)}
 #studio{width:100%;height:100%;display:block}
+.studio video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;background:#07050d}
 .studio:after{content:'';position:absolute;inset:0;background:linear-gradient(#060411a6,transparent 17% 74%,#060312b3),linear-gradient(90deg,#09061770,transparent 26%)}
 #studio-greet{position:absolute;aspect-ratio:.86;translate:-50% -50%;border-radius:50%;pointer-events:auto;touch-action:manipulation;z-index:1}
 .screen{--studio:0}

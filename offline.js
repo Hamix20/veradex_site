@@ -5,7 +5,7 @@ const result=await build({
   configFile:false,
   build:{
     write:false,
-    assetsInlineLimit:4000000,
+    assetsInlineLimit:9000000,
     modulePreload:false,
     rolldownOptions:{input:"index.html",output:{codeSplitting:false}}
   }

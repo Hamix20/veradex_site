@@ -17,6 +17,11 @@ const {randomBytes}=require('node:crypto')
     // Telegram and other apps read this picture for link previews.
     const share=await fetch('http://127.0.0.1:31885/share.jpg')
     assert.deepEqual([share.status,share.headers.get('content-type')],[200,'image/jpeg'])
+    const page0=await(await fetch('http://127.0.0.1:31885/')).text(),code=await(await fetch('http://127.0.0.1:31885'+page0.match(/\/assets\/index-[^"]+\.js/)[0])).text()
+    for(const film of ['human','semi','auto']){
+      const part=await fetch('http://127.0.0.1:31885'+code.match(new RegExp('/assets/'+film+'-[\\w-]+\\.mp4'))[0],{headers:{range:'bytes=100-199'}})
+      assert.deepEqual([part.status,part.headers.get('content-type'),(await part.arrayBuffer()).byteLength],[206,'video/mp4',100],film)
+    }
     browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true})
     const page=await browser.newPage()
     await page.setViewport({width:1440,height:900})

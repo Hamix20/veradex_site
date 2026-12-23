@@ -89,7 +89,7 @@ function openView(kind){
   mode=kind
   modal.className=kind
   modal.setAttribute('aria-label',kind==='wide'?'نمودار طلا':'تنظیمات پنل')
-  panel.innerHTML=(kind==='wide'?'<h2>ورادکس روی چارت طلا</h2><button class="wide-view" aria-label="تغییر بزرگ‌نمایی"><img alt=""></button>':'<div class="cut"><img alt=""></div>')+
+  panel.innerHTML=(kind==='wide'?'<h2>ورادیکس روی چارت طلا</h2><button class="wide-view" aria-label="تغییر بزرگ‌نمایی"><img alt=""></button>':'<div class="cut"><img alt=""></div>')+
     '<div class="controls"><button data-dir="-1" aria-label="قبلی"><i data-lucide="chevron-right"></i></button><span></span><button data-dir="1" aria-label="بعدی"><i data-lucide="chevron-left"></i></button></div>'
   icons()
   syncDialog()

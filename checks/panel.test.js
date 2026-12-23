@@ -38,7 +38,7 @@ test('accounts, preferences, review, download entitlement and logout',async t=>{
   await b('register',account,409)
   await b('register',{...account,login:'user2',ref:first.ref})
   await other('login',account)
-  await a('settings',{theme:'iris',name:'ورادکس'})
+  await a('settings',{theme:'iris',name:'ورادیکس'})
   const state=await a('me')
   assert.equal(state.invites,1)
   assert.equal(state.theme,'iris')
