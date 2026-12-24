@@ -143,7 +143,7 @@ function overview(){
     ${candles}${portrait}
     <div class="license">
       <div class="eyebrow">${icon('shield-check')} وضعیت اشتراک ${o?status(o):''}</div>
-      <h2>${o?planName(o):'شروع با ورادکس'}</h2>
+      <h2>${o?planName(o):'شروع با ورادیکس'}</h2>
       <p>${o?'حساب متاتریدر ۵ <bdi>'+escape(o.account)+'</bdi>':'اشتراک فعالی ندارید.'}</p>
       <div class="actions">${o?link('buy','تمدید اشتراک','primary'):link(trial()?'buy':'demo',trial()?'مشاهدهٔ طرح‌ها':'دریافت دمو','primary')}${link('files','راهنمای نصب','soft')}</div>
     </div>
@@ -154,7 +154,7 @@ function overview(){
     <div class="row"><h2>${icon('mail')} آخرین پیام‌ها</h2>${link('messages','همه')}</div>
     ${user.messages.slice(0,3).map(m=>`<button data-page="messages" class="preview ${m.seen?'':'new'}">${escape(m.title)}<time>${date(m.created,false)}</time></button>`).join('')}
   </section></div>
-  <section class="referral row"><div><h2>${icon('users')} همکاری در فروش</h2><p>دوستانتان را با لینک اختصاصی خود به ورادکس دعوت کنید.</p></div>${link('referrals','لینک دعوت','soft')}</section>`
+  <section class="referral row"><div><h2>${icon('users')} همکاری در فروش</h2><p>دوستانتان را با لینک اختصاصی خود به ورادیکس دعوت کنید.</p></div>${link('referrals','لینک دعوت','soft')}</section>`
 }
 
 function buy(){

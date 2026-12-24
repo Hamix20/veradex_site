@@ -59,7 +59,7 @@ export function message(uid,title,body){
 export function createUser(login,name,hash,sample=0,inviter=null){
   const ref=randomBytes(8).toString('hex')
   const {lastInsertRowid:id}=run('INSERT INTO users(login,name,password,sample,ref,invited_by) VALUES(?,?,?,?,?,?)',login,name,hash,sample,ref,inviter)
-  message(id,'به ورادکس خوش آمدید','برای شروع، درخواست نسخهٔ آزمایشی را با شماره حساب متاتریدر ۵ ثبت کنید.')
+  message(id,'به ورادیکس خوش آمدید','برای شروع، درخواست نسخهٔ آزمایشی را با شماره حساب متاتریدر ۵ ثبت کنید.')
   return id
 }
 export function review(id,approved){

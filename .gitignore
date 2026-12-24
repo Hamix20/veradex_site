@@ -11,3 +11,6 @@ Veradex-*.html
 *.sqlite*
 /artwork/Veradex-Studio-HD.mp4
 __pycache__/
+
+.hyperframes/
+film-master.mp4

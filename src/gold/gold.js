@@ -191,8 +191,8 @@ const smooth=v=>{const f=clamp(v);return f*f*(3-2*f)}
 const mix=(a,b,f)=>a+(b-a)*f
 let greeting=-Infinity, initialSmile=0
 let renderStudio
-const studio=$('.studio'),studioHit=$('#studio-greet')
-$('#greet').onclick=studioHit.onclick=()=>{
+const studio=$('.studio')
+$('#greet').onclick=()=>{
   const now=performance.now()
   initialSmile=smileAt(now-greeting,initialSmile)
   greeting=now
@@ -246,7 +246,7 @@ function journey(f,zoom){
 function tick(ms){
   requestAnimationFrame(tick)
   const still=motion.matches
-  if($('dialog').open)return
+  if($('dialog').open){renderStudio?.stop();return}
   const t=still?0:ms*.001
   const dt=Math.min(.09,(ms-last)*.001)
   const idle=scrollY>=root.offsetHeight && ms-greeting>duration
@@ -259,7 +259,8 @@ function tick(ms){
   if(gliding&&pos<=4*step)p=Math.max(0,pos/step)
   else if(Math.abs(goal-p)>.45)p=goal
   else p+=(goal-p)*(1-Math.exp(-dt*7))
-  if(Math.abs(goal-p)<.0005)p=goal
+  // Not while gliding: the scroll position is in whole pixels and would make the film stutter.
+  if(!gliding&&Math.abs(goal-p)<.0005)p=goal
   const replay=p>=3.999
   if(replay!==player.hasAttribute('data-replay')){
     player.toggleAttribute('data-replay',replay)
@@ -293,7 +294,8 @@ function tick(ms){
   const nod=Math.sin(Math.PI*clamp((ms-greeting)/900))**2
   const lookX=(x*(1-.58*leave)+leave*(.72-.6*end))*(1-.78*smile)
   const lookY=(y*.76-leave*(1-dock)*.68)*(1-.8*smile)-.37*nod+.12*smile
-  waiting=presence>0&&renderStudio(p,t,smile,x,y)
+  waiting=presence>0&&renderStudio(p,t)
+  if(!presence)renderStudio?.stop()
   if(paint&&portraitOpacity>0){
     const mode=renderStudio&&p<1 ? smooth(p/.205) : Math.min(3,p)
     paint(Math.max(0,mode-dock*(1+end)),lookX,lookY,t,hues[active],smile)
@@ -320,8 +322,7 @@ p=target()
 requestAnimationFrame(tick)
 makeAvatar().then(fn=>{paint=fn;dirty=true}).catch(console.error)
 async function loadStudio(){
-  const canvas=$('#studio')
-  renderStudio=await makeStudio(canvas,studioHit)
+  renderStudio=await makeStudio($('#studio'))
   screen.classList.add('has-studio')
   player.hidden=false
   dirty=true

@@ -79,8 +79,10 @@ async function handle(req,res){
     if(req.method!=='GET'&&req.method!=='HEAD')fail('روش نامعتبر',405)
     if(path==='/')return file(res,'dist/index.html')
     if(['/dashboard','/dashboard/','/dashboard/index.html'].includes(path))return file(res,'dist/dashboard/index.html')
-    if(path==='/mt5-guide.mp4'){
-      const src='dist/mt5-guide.mp4'
+    // Players ask for videos in parts, and Safari plays nothing without them.
+    if(path==='/mt5-guide.mp4'||/^\/assets\/[a-zA-Z0-9._-]+\.mp4$/.test(path)){
+      const src=join('dist',path)
+      if(!statSync(src,{throwIfNoEntry:false})?.isFile())fail('صفحه موجود نیست',404)
       const size=statSync(src).size
       const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/)
       res.setHeader('Accept-Ranges','bytes')

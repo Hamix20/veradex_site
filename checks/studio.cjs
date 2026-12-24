@@ -22,13 +22,6 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
         await sharp(await page.screenshot()).jpeg({quality:94}).toFile('dist/stage-'+width+'-'+value+'.jpg')
         const index=await page.$eval('.screen',el=>el.dataset.index)
         assert.equal(index,String(Math.round(value)),width+' scroll '+value)
-        if(value===2){
-          assert.equal(await page.$eval('#studio-greet',el=>{
-            const b=el.getBoundingClientRect()
-            return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.id
-          }),'studio-greet')
-          await page.click('#studio-greet')
-        }
         console.log(width,value,index)
       }
       assert.equal(await page.$eval('.modes [aria-pressed=true] span',el=>el.textContent),'04')

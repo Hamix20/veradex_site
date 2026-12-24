@@ -1,4 +1,4 @@
-"""Split the Veradex photos into web textures and relief maps for photo_scenes.py.
+"""Split the Veradex photos into web textures and relief maps.
 
 python artwork/photo_layers.py   (needs numpy, scipy, opencv-contrib-python, mediapipe)
 Planes are given in a 640x360 frame as polygon, then two or three (x, y, inverse depth)
